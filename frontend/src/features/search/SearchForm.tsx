@@ -2,6 +2,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { useAppContext } from '../../contexts/AppContext';
+import { NavigationSection } from '../../shared/types';
 
 const SearchForm = () => {
   const {
@@ -17,7 +18,7 @@ const SearchForm = () => {
   const [activeTab, setActiveTab] = useState(activeSection);
 
   const handleTabChange = useCallback(
-    (tab: string) => {
+    (tab: NavigationSection) => {
       setActiveTab(tab);
       setActiveSection(tab);
       addNotification(
@@ -64,9 +65,9 @@ const SearchForm = () => {
   );
 
   const tabs = [
-    { id: 'rent', label: 'Оренда' },
-    { id: 'sale', label: 'Продаж' },
-    { id: 'commercial', label: 'Комерція' },
+    { id: 'rent' as NavigationSection, label: 'Оренда' },
+    { id: 'sale' as NavigationSection, label: 'Продаж' },
+    { id: 'commercial' as NavigationSection, label: 'Комерція' },
   ];
 
   const rentalTypes = [

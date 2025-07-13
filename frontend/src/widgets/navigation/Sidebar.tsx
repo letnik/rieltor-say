@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
+import { NavigationSection } from '../../shared/types';
 
 interface SidebarProps {
   isOpen?: boolean;
   onToggle?: () => void;
-  activeSection?: string;
-  onSectionChange?: (section: string) => void;
+  activeSection?: NavigationSection;
+  onSectionChange?: (section: NavigationSection) => void;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({
@@ -18,7 +19,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSectionClick = useCallback(
-    async (section: string) => {
+    async (section: NavigationSection) => {
       if (section === activeSection) return;
 
       setIsLoading(true);
@@ -33,7 +34,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   );
 
   const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent, section: string) => {
+    (e: React.KeyboardEvent, section: NavigationSection) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         handleSectionClick(section);
@@ -43,14 +44,14 @@ const Sidebar: React.FC<SidebarProps> = ({
   );
 
   const navigationItems = [
-    { id: 'rent', label: 'Оренда', icon: 'RENT' },
-    { id: 'sale', label: 'Продаж', icon: 'SALE' },
-    { id: 'commercial', label: 'Комерція', icon: '🏠' },
+    { id: 'rent' as NavigationSection, label: 'Оренда', icon: 'RENT' },
+    { id: 'sale' as NavigationSection, label: 'Продаж', icon: 'SALE' },
+    { id: 'commercial' as NavigationSection, label: 'Комерція', icon: '🏠' },
   ];
 
   const bottomItems = [
-    { id: 'messages', icon: '✉', label: 'Повідомлення' },
-    { id: 'global', icon: '🌐', label: 'Глобальний пошук' },
+    { id: 'messages' as NavigationSection, icon: '✉', label: 'Повідомлення' },
+    { id: 'global' as NavigationSection, icon: '🌐', label: 'Глобальний пошук' },
   ];
 
   return (
@@ -76,9 +77,9 @@ const Sidebar: React.FC<SidebarProps> = ({
           className="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center text-white font-bold text-lg cursor-pointer hover:bg-gray-500 transition-colors"
           role="button"
           tabIndex={0}
-          aria-label="Логотип Rieltor Say"
-          onClick={() => handleSectionClick('home')}
-          onKeyDown={(e) => handleKeyDown(e, 'home')}
+          aria-label="Логотип Rieltor Says"
+          onClick={() => handleSectionClick('home' as NavigationSection)}
+          onKeyDown={(e) => handleKeyDown(e, 'home' as NavigationSection)}
         >
           RS
         </div>

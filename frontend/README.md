@@ -1,4 +1,4 @@
-# Rieltor Say - Frontend
+# Rieltor Says - Frontend
 
 Сучасний фронтенд-додаток для платформи ріелторів, побудований на Next.js 15 з TypeScript та Tailwind CSS.
 
@@ -194,8 +194,8 @@ vercel
 
 ### Docker
 ```bash
-docker build -t rieltor-say-frontend .
-docker run -p 3000:3000 rieltor-say-frontend
+docker build -t rieltor-says-frontend .
+docker run -p 3000:3000 rieltor-says-frontend
 ```
 
 ## 📄 Ліцензія

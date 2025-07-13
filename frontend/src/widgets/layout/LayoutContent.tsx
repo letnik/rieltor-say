@@ -2,6 +2,7 @@
 
 import React, { ReactNode } from 'react';
 import { useAppContext } from '../../contexts/AppContext';
+import { NavigationSection } from '../../shared/types';
 import Sidebar from '../navigation/Sidebar';
 import TopBar from '../navigation/TopBar';
 
@@ -17,7 +18,7 @@ const LayoutContent: React.FC<LayoutContentProps> = ({ children }) => {
     setSidebarOpen,
   } = useAppContext();
 
-  const handleSectionChange = (section: string) => {
+  const handleSectionChange = (section: NavigationSection) => {
     setActiveSection(section);
     // On mobile, close sidebar after selection
     if (window.innerWidth < 768) {

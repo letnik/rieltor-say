@@ -5,7 +5,7 @@ import { ErrorBoundary } from '../shared/ui';
 import LayoutContent from '../widgets/layout/LayoutContent';
 
 export const metadata = {
-  title: 'Rieltor Say',
+  title: 'Rieltor Says',
   description: 'Платформа для ріелторів',
 };
 
