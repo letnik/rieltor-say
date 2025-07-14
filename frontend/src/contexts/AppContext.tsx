@@ -49,10 +49,9 @@ const initialState: AppState = {
   isLoading: false,
   searchQuery: '',
   searchFilters: {
-    type: 'apartment',
-    priceRange: [0, 100000],
-    rooms: null,
-    area: [0, 1000],
+    category: 'rent',
+    type: [],
+    currency: 'UAH',
   },
   errors: [],
   notifications: [],
@@ -100,10 +99,12 @@ function appReducer(state: AppState, action: AppAction): AppState {
       };
 
     case 'ADD_NOTIFICATION':
-      const notification = {
+      const notification: Notification = {
         id: Date.now().toString(),
         message: action.payload.message,
         type: action.payload.type,
+        timestamp: new Date().toISOString(),
+        read: false,
       };
       return {
         ...state,
