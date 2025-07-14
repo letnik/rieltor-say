@@ -12,7 +12,7 @@ export const metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="uk">
-      <body className="min-h-screen bg-gray-50">
+      <body className="min-h-screen bg-slate-50">
         <ErrorBoundary>
           <AppProvider>
             <LayoutContent>{children}</LayoutContent>

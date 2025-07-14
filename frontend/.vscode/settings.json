@@ -1,0 +1,27 @@
+{
+  // Автоматичне закриття файлів
+  "workbench.editor.enablePreview": false,
+  "workbench.editor.autoSave": "afterDelay",
+  "workbench.editor.autoSaveDelay": 1000,
+  "workbench.editor.closeOnFileDelete": true,
+  
+  // Обмеження кількості відкритих вкладок
+  "workbench.editor.limit.enabled": true,
+  "workbench.editor.limit.value": 5,
+  "workbench.editor.limit.excludeDirty": false,
+  
+  // Додаткові налаштування для кращого UX
+  "workbench.editor.focusRecentEditorAfterClose": true,
+  "workbench.editor.showTabs": true,
+  "workbench.editor.tabCloseButton": "right",
+  
+  // Налаштування для AI-помічника (якщо підтримується)
+  "cursor.ai.autoCloseFiles": true,
+  "cursor.ai.previewMode": false,
+  
+  // Автоматичне форматування при збереженні
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  }
+} 

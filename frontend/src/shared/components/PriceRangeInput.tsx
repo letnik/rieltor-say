@@ -109,83 +109,74 @@ export const PriceRangeInput: React.FC<PriceRangeInputProps> = ({
   };
 
   return (
-    <div ref={dropdownRef} className={`relative ${className}`}>
+    <div className={`relative ${className}`} ref={dropdownRef}>
       <button
         type="button"
         onClick={handleToggle}
         onKeyDown={handleKeyDown}
         onFocus={() => setIsFocused(true)}
         onBlur={() => !isOpen && setIsFocused(false)}
-        className={`w-full h-[48px] bg-white rounded-full px-6 py-3 text-left flex items-center justify-between shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-all duration-200 focus:outline-none text-[16px] leading-[20px] ${
-          isFocused
-            ? 'ring-2 ring-[#FF6B57] shadow-[0_4px_16px_rgba(255,107,87,0.15)]'
-            : 'hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)]'
+        className={`w-full h-12 px-4 py-3 bg-white border-2 rounded-2xl text-left transition-all duration-200 focus:outline-none ${
+          isFocused || isOpen
+            ? 'border-brand-500 ring-2 ring-brand-500 ring-opacity-20'
+            : 'border-gray-300 hover:border-gray-400'
         }`}
       >
-        <span className={`truncate ${priceFrom || priceTo ? 'text-[#374151]' : 'text-[#9CA3AF]'}`}>
-          {getDisplayText()}
-        </span>
-        <svg
-          className={`w-5 h-5 text-[#9CA3AF] transform transition-transform duration-200 flex-shrink-0 ml-3 ${
-            isOpen ? 'rotate-180' : ''
-          }`}
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
+        <div className="flex items-center justify-between">
+          <span className={`truncate ${priceFrom || priceTo ? 'text-gray-900' : 'text-gray-500'}`}>
+            {getDisplayText()}
+          </span>
+          <svg
+            className={`w-5 h-5 text-gray-400 transition-transform duration-200 ${
+              isOpen ? 'rotate-180' : ''
+            }`}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
       </button>
 
       {isOpen && (
-        <div className="absolute z-50 w-full mt-2 bg-white border border-[#E5E7EB] rounded-[16px] shadow-[0_8px_32px_rgba(0,0,0,0.12)] p-6">
-          <div className="space-y-5">
-            <div className="flex items-center justify-between">
-              <h3 className="text-[16px] font-semibold text-[#111827] leading-[20px]">
-                Ціна за місяць
-              </h3>
-              <span className="text-[14px] text-[#6B7280] leading-[18px]">{currency}</span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
+        <div className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-xl shadow-lg p-4">
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[14px] font-medium text-[#374151] mb-2 leading-[18px]">
-                  Від
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Від</label>
                 <input
                   type="text"
                   value={localPriceFrom}
                   onChange={(e) => handleInputChange(e.target.value, setLocalPriceFrom)}
                   placeholder="0"
-                  className="w-full h-[44px] px-4 py-3 border border-[#D1D5DB] rounded-[12px] focus:outline-none focus:ring-2 focus:ring-[#FF6B57] focus:border-transparent text-[16px] leading-[20px] text-[#374151] placeholder-[#9CA3AF] transition-all duration-200"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-[14px] font-medium text-[#374151] mb-2 leading-[18px]">
-                  До
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">До</label>
                 <input
                   type="text"
                   value={localPriceTo}
                   onChange={(e) => handleInputChange(e.target.value, setLocalPriceTo)}
                   placeholder="∞"
-                  className="w-full h-[44px] px-4 py-3 border border-[#D1D5DB] rounded-[12px] focus:outline-none focus:ring-2 focus:ring-[#FF6B57] focus:border-transparent text-[16px] leading-[20px] text-[#374151] placeholder-[#9CA3AF] transition-all duration-200"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-sm"
                 />
               </div>
             </div>
-
-            <div className="flex justify-between gap-3 pt-2">
+            
+            <div className="flex gap-2 pt-2">
               <button
                 type="button"
                 onClick={handleClear}
-                className="flex-1 h-[44px] px-4 py-3 text-[#6B7280] border border-[#D1D5DB] rounded-[12px] hover:bg-[#F9FAFB] hover:border-[#9CA3AF] transition-all duration-200 font-medium text-[16px] leading-[20px]"
+                className="flex-1 px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium"
               >
                 Очистити
               </button>
               <button
                 type="button"
                 onClick={handleApply}
-                className="flex-1 h-[44px] px-4 py-3 bg-[#FF6B57] text-white rounded-[12px] hover:bg-[#FF5A47] transition-all duration-200 font-semibold text-[16px] leading-[20px] shadow-[0_2px_8px_rgba(255,107,87,0.25)]"
+                className="flex-1 px-3 py-2 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-colors text-sm font-medium"
               >
                 Застосувати
               </button>

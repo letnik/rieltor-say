@@ -1,6 +1,7 @@
 'use client';
 
 import React, { ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { useAppContext } from '../../contexts/AppContext';
 import { NavigationSection } from '../../shared/types';
 import Sidebar from '../navigation/Sidebar';
@@ -11,6 +12,9 @@ interface LayoutContentProps {
 }
 
 const LayoutContent: React.FC<LayoutContentProps> = ({ children }) => {
+  const pathname = usePathname();
+  const isPropertyDetails = pathname?.startsWith('/property/');
+  
   const {
     state: { activeSection, isSidebarOpen, isAuthenticated, user },
     setActiveSection,
@@ -31,6 +35,31 @@ const LayoutContent: React.FC<LayoutContentProps> = ({ children }) => {
     console.log('Auth action:', action);
   };
 
+  if (isPropertyDetails) {
+    // Спеціальний layout для сторінки деталей оголошення
+    return (
+      <div className="flex h-screen overflow-hidden">
+        <Sidebar
+          isOpen={isSidebarOpen}
+          onToggle={toggleSidebar}
+          activeSection={activeSection}
+          onSectionChange={handleSectionChange}
+        />
+
+        <div className="flex-1 flex flex-col pl-0 md:pl-20 h-full">
+          <TopBar
+            onMenuToggle={toggleSidebar}
+            isMenuOpen={isSidebarOpen}
+            onAuthAction={handleAuthAction}
+            isAuthenticated={isAuthenticated}
+            username={user?.username}
+          />
+          <main className="flex-1 mt-14 overflow-hidden">{children}</main>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen">
       <Sidebar
@@ -48,7 +77,7 @@ const LayoutContent: React.FC<LayoutContentProps> = ({ children }) => {
           isAuthenticated={isAuthenticated}
           username={user?.username}
         />
-        <main className="flex-1 p-4 md:p-8 bg-white mt-14">{children}</main>
+        <main className="flex-1 p-4 md:p-8 mt-14">{children}</main>
       </div>
     </div>
   );

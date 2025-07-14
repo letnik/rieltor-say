@@ -1,0 +1,26 @@
+[
+  {
+    "key": "cmd+shift+w",
+    "command": "workbench.action.closeAllEditors",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "cmd+alt+w",
+    "command": "workbench.action.closeOtherEditors",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "cmd+k cmd+w",
+    "command": "workbench.action.closeAllEditorGroups"
+  },
+  {
+    "key": "ctrl+shift+w",
+    "command": "workbench.action.closeAllEditors",
+    "when": "!terminalFocus && !isMac"
+  },
+  {
+    "key": "ctrl+alt+w",
+    "command": "workbench.action.closeOtherEditors",
+    "when": "!terminalFocus && !isMac"
+  }
+] 
