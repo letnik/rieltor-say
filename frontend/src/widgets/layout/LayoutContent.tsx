@@ -40,7 +40,7 @@ const LayoutContent: React.FC<LayoutContentProps> = ({ children }) => {
         onSectionChange={handleSectionChange}
       />
 
-      <div className="flex-1 flex flex-col ml-0 md:ml-20">
+      <div className="flex-1 flex flex-col pl-0 md:pl-20">
         <TopBar
           onMenuToggle={toggleSidebar}
           isMenuOpen={isSidebarOpen}
@@ -48,7 +48,6 @@ const LayoutContent: React.FC<LayoutContentProps> = ({ children }) => {
           isAuthenticated={isAuthenticated}
           username={user?.username}
         />
-
         <main className="flex-1 p-4 md:p-8 bg-white mt-14">{children}</main>
       </div>
     </div>

@@ -64,10 +64,8 @@ const Sidebar: React.FC<SidebarProps> = ({
       {/* Sidebar */}
       <aside
         className={`
-          fixed left-0 top-0 h-full bg-gray-200 flex flex-col items-center py-6 gap-8 
-          border-r border-gray-300 z-30 transition-transform duration-300 ease-in-out
-          ${isOpen ? 'translate-x-0' : '-translate-x-full'}
-          w-20 md:translate-x-0
+          h-full w-20 bg-gray-200 flex flex-col items-center py-6 gap-8 
+          border-r border-gray-300 transition-transform duration-300 ease-in-out
         `}
         role="navigation"
         aria-label="Головна навігація"
