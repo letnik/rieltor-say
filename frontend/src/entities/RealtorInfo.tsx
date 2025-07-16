@@ -73,9 +73,9 @@ export default function RealtorInfo({ realtor }: RealtorInfoProps) {
       <div className="flex items-start gap-4 mb-6">
         <div className="relative">
           <img
-            src={realtor.avatar || '/default-avatar.png'}
+            src={realtor.avatar || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face'}
             alt={realtor.username}
-            className="w-16 h-16 rounded-full object-cover"
+            className="w-16 h-16 rounded-full object-cover border-2 border-white shadow-sm"
           />
           {realtor.isVerified && (
             <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-[#22C55E] rounded-full flex items-center justify-center">

@@ -1,0 +1,226 @@
+// Temporary SQLite schema for local development without Docker
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+enum UserRole {
+  CLIENT
+  REALTOR
+  ADMIN
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum PropertyType {
+  APARTMENT
+  HOUSE
+  ROOM
+  COMMERCIAL
+}
+
+enum DealType {
+  RENT_LONG
+  RENT_SHORT
+  RENT_DAILY
+  SALE
+}
+
+enum ListingStatus {
+  ACTIVE
+  INACTIVE
+  SOLD
+  RENTED
+  EXPIRED
+}
+
+model User {
+  id                String              @id @default(uuid())
+  email             String              @unique
+  phone             String?             @unique
+  role              UserRole            @default(CLIENT)
+  emailVerifiedAt   DateTime?
+  phoneVerifiedAt   DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  deletedAt         DateTime?
+
+  // Relations
+  realtorProfile    RealtorProfile?
+  listings          Listing[]
+  favorites         Favorite[]
+  sentMessages      Message[]           @relation("SentMessages")
+  receivedMessages  Message[]           @relation("ReceivedMessages")
+  listingViews      ListingView[]
+  listingContacts   ListingContact[]
+  reviewsGiven      Review[]            @relation("ReviewsGiven")
+  reviewsReceived   Review[]            @relation("ReviewsReceived")
+
+  @@map("users")
+}
+
+model RealtorProfile {
+  id                  String              @id @default(uuid())
+  userId              String              @unique
+  firstName           String
+  lastName            String
+  agencyName          String?
+  licenseNumber       String?
+  verificationStatus  VerificationStatus  @default(PENDING)
+  rating              Float               @default(0)
+  reviewsCount        Int                 @default(0)
+  experienceYears     Int                 @default(0)
+  specializations     String              // JSON array as text
+  description         String?
+  website             String?
+  socialLinks         String?             // JSON as text
+  verificationDocs    String?             // JSON as text
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  // Relations
+  user                User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("realtor_profiles")
+}
+
+model Listing {
+  id                  String              @id @default(uuid())
+  realtorId           String
+  propertyType        PropertyType
+  dealType            DealType
+  status              ListingStatus       @default(ACTIVE)
+  
+  // Basic info as JSON text (SQLite doesn't have native JSON)
+  basicInfo           String              // JSON: rooms, floor, area, etc.
+  characteristics     String              // JSON: amenities, features, etc.
+  location            String              // JSON: address, coordinates, etc.
+  priceInfo           String              // JSON: price, currency, commission, etc.
+  
+  description         String?
+  availabilitySchedule String             // JSON
+  
+  viewsCount          Int                 @default(0)
+  contactsCount       Int                 @default(0)
+  favoritesCount      Int                 @default(0)
+  
+  featuredUntil       DateTime?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  deletedAt           DateTime?
+
+  // Relations
+  realtor             User                @relation(fields: [realtorId], references: [id], onDelete: Cascade)
+  media               ListingMedia[]
+  favorites           Favorite[]
+  views               ListingView[]
+  contacts            ListingContact[]
+  reviews             Review[]
+
+  @@map("listings")
+}
+
+model ListingMedia {
+  id          String      @id @default(uuid())
+  listingId   String
+  fileUrl     String
+  fileType    String      // image, video
+  sortOrder   Int         @default(0)
+  isMain      Boolean     @default(false)
+  altText     String?
+  metadata    String?     // JSON as text
+  createdAt   DateTime    @default(now())
+
+  // Relations
+  listing     Listing     @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@map("listing_media")
+}
+
+model Favorite {
+  id          String      @id @default(uuid())
+  userId      String
+  listingId   String
+  createdAt   DateTime    @default(now())
+
+  // Relations
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing     Listing     @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, listingId])
+  @@map("favorites")
+}
+
+model Message {
+  id            String      @id @default(uuid())
+  senderId      String
+  recipientId   String
+  listingId     String?
+  content       String
+  messageType   String      @default("text")
+  readAt        DateTime?
+  createdAt     DateTime    @default(now())
+
+  // Relations
+  sender        User        @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient     User        @relation("ReceivedMessages", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}
+
+model ListingView {
+  id          String      @id @default(uuid())
+  listingId   String
+  userId      String?
+  viewerIp    String
+  sessionId   String?
+  viewedAt    DateTime    @default(now())
+
+  // Relations
+  listing     Listing     @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  user        User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("listing_views")
+}
+
+model ListingContact {
+  id            String      @id @default(uuid())
+  listingId     String
+  userId        String?
+  contactType   String      // phone, message, email
+  ipAddress     String?
+  createdAt     DateTime    @default(now())
+
+  // Relations
+  listing       Listing     @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  user          User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("listing_contacts")
+}
+
+model Review {
+  id            String      @id @default(uuid())
+  listingId     String?
+  reviewerId    String
+  revieweeId    String
+  rating        Int         // 1-5
+  comment       String?
+  reviewType    String      @default("listing") // listing, realtor
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  // Relations
+  listing       Listing?    @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reviewer      User        @relation("ReviewsGiven", fields: [reviewerId], references: [id], onDelete: Cascade)
+  reviewee      User        @relation("ReviewsReceived", fields: [revieweeId], references: [id], onDelete: Cascade)
+
+  @@map("reviews")
+} 

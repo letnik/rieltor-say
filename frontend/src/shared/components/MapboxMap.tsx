@@ -25,7 +25,7 @@ export default function LeafletMap({ properties }: LeafletMapProps) {
     <MapContainer
       center={LVIV_COORDS}
       zoom={12}
-      style={{ height: '100%', width: '100%' }}
+      style={{ height: '100%', width: '100%', zIndex: 1 }}
       zoomControl={true}
     >
       <TileLayer

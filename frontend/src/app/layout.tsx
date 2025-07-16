@@ -1,6 +1,7 @@
 import './globals.css';
 import { ReactNode } from 'react';
 import { AppProvider } from '../contexts/AppContext';
+import { AuthProvider } from '../features/auth';
 import { ErrorBoundary } from '../shared/ui';
 import LayoutContent from '../widgets/layout/LayoutContent';
 
@@ -14,9 +15,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="uk">
       <body className="min-h-screen bg-slate-50">
         <ErrorBoundary>
-          <AppProvider>
-            <LayoutContent>{children}</LayoutContent>
-          </AppProvider>
+          <AuthProvider>
+            <AppProvider>
+              <LayoutContent>{children}</LayoutContent>
+            </AppProvider>
+          </AuthProvider>
         </ErrorBoundary>
       </body>
     </html>

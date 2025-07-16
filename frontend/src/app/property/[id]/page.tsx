@@ -1,271 +1,343 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { notFound } from 'next/navigation';
-import { Property } from '../../../entities';
-import PhotoGrid from '../../../entities/PhotoGrid';
-import LocationMap from '../../../entities/LocationMap';
-import { mockProperties } from '../../../entities/mockProperties';
+import { useParams } from 'next/navigation';
+import dynamic from 'next/dynamic';
+import { Property } from '../../../shared/types';
 
-interface PropertyDetailPageProps {
-  params: Promise<{
-    id: string;
-  }>;
+// Dynamic imports для компонентів, що використовують browser APIs
+const PhotoGallery = dynamic(() => import('../../../entities/PhotoGallery'), { ssr: false });
+const PropertyCharacteristics = dynamic(() => import('../../../entities/PropertyCharacteristics'), { ssr: false });
+const LocationMap = dynamic(() => import('../../../entities/LocationMap'), { ssr: false });
+const ContactButtons = dynamic(() => import('../../../entities/ContactButtons'), { ssr: false });
+const SimilarProperties = dynamic(() => import('../../../entities/SimilarProperties'), { ssr: false });
+const RealtorInfo = dynamic(() => import('../../../entities/RealtorInfo'), { ssr: false });
+
+// API call function
+async function fetchListing(id: string) {
+  try {
+    const response = await fetch(`/api/listings/${id}`);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    return await response.json();
+  } catch (error) {
+    console.error('API Error:', error);
+    throw error;
+  }
 }
 
-export default function PropertyDetailPage({ params }: PropertyDetailPageProps) {
-  const [property, setProperty] = useState<Property | null>(null);
+export default function PropertyPage() {
+  const params = useParams();
+  const propertyId = params?.id as string;
+  console.log('PropertyPage mounted', propertyId);
   const [loading, setLoading] = useState(true);
-  const [resolvedParams, setResolvedParams] = useState<{ id: string } | null>(null);
-  const [activeTab, setActiveTab] = useState('photos');
+  const [apiData, setApiData] = useState<any>(null);
+  const [useApi, setUseApi] = useState(true); // Використовуємо API за замовчуванням
+  const [activeTab, setActiveTab] = useState('photos'); // 'photos' or 'map'
+
+  // Mock data в форматі Property type
+  const mockData: Property = {
+    id: propertyId,
+    title: 'Сучасний будинок з садом',
+    description: 'Сучасний будинок з садом та гаражем у тихому районі. Ідеальне місце для сім\'ї з дітьми.',
+    category: 'sale',
+    type: 'house',
+    pricing: {
+      price: 250000,
+      currency: 'USD',
+      priceNegotiable: false,
+    },
+    features: {
+      totalArea: 150,
+      rooms: 4,
+      bedrooms: 3,
+      bathrooms: 2,
+      floor: 1,
+      totalFloors: 2,
+      buildingType: 'secondary',
+      buildYear: 2020,
+      condition: 'good_condition',
+      heating: 'gas',
+      utilities: ['water', 'electricity', 'gas', 'sewage'],
+      hasBalcony: false,
+      hasLoggia: false,
+      hasElevator: false,
+      hasGarage: true,
+      parkingType: 'none',
+      hasSecurity: true,
+      hasIntercom: true,
+      hasAlarm: true,
+      appliances: ['refrigerator', 'washing_machine'],
+      furniture: [],
+      petFriendly: true,
+      smokingAllowed: false,
+      childrenFriendly: true,
+    },
+    location: {
+      address: 'вул. Квіткова, 15, Львів',
+      city: 'Львів',
+      district: 'Сихівський',
+      region: 'Львівська область',
+      coordinates: {
+        lat: 49.8397,
+        lng: 24.0297,
+      },
+      nearbyTransport: ['bus_stop', 'metro'],
+      nearbyInfrastructure: ['school', 'kindergarten', 'supermarket', 'park'],
+    },
+    media: {
+      images: [
+        {
+          id: '1',
+          url: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800&h=600&fit=crop',
+          thumbnail: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=400&h=300&fit=crop',
+          alt: 'Фасад будинку',
+          order: 1,
+        },
+        {
+          id: '2',
+          url: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop',
+          thumbnail: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=300&fit=crop',
+          alt: 'Вітальня',
+          order: 2,
+        },
+        {
+          id: '3',
+          url: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&h=600&fit=crop',
+          thumbnail: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&h=300&fit=crop',
+          alt: 'Кухня',
+          order: 3,
+        },
+        {
+          id: '4',
+          url: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&h=600&fit=crop',
+          thumbnail: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400&h=300&fit=crop',
+          alt: 'Спальня',
+          order: 4,
+        },
+        {
+          id: '5',
+          url: 'https://images.unsplash.com/photo-1560185007-5f0bb1866cab?w=800&h=600&fit=crop',
+          thumbnail: 'https://images.unsplash.com/photo-1560185007-5f0bb1866cab?w=400&h=300&fit=crop',
+          alt: 'Ванна кімната',
+          order: 5,
+        },
+        {
+          id: '6',
+          url: 'https://images.unsplash.com/photo-1540518614846-7eded1ee7d44?w=800&h=600&fit=crop',
+          thumbnail: 'https://images.unsplash.com/photo-1540518614846-7eded1ee7d44?w=400&h=300&fit=crop',
+          alt: 'Спальня',
+          order: 6,
+        },
+      ],
+      videos: [],
+    },
+    realtor: {
+      id: 'realtor-1',
+      username: 'ivan_petrenko',
+      email: 'realtor@test.com',
+      phone: '+380123456789',
+      role: 'realtor',
+      isVerified: true,
+      rating: 4.8,
+      reviewsCount: 25,
+      createdAt: '2024-01-01',
+      updatedAt: '2024-01-01',
+      agencyName: 'Петренко Нерухомість',
+      workExperience: 5,
+      specializations: ['house', 'apartment'],
+    },
+    status: 'active',
+    isPromoted: false,
+    isFeatured: false,
+    views: 5,
+    contacts: 0,
+    favorites: 0,
+    createdAt: '2024-01-01',
+    updatedAt: '2024-01-01',
+  };
 
   useEffect(() => {
-    const resolveParams = async () => {
-      const resolved = await params;
-      setResolvedParams(resolved);
-    };
-    resolveParams();
-  }, [params]);
-
-  useEffect(() => {
-    if (!resolvedParams) return;
-
-    // Симуляція завантаження з API
-    const loadProperty = async () => {
+    const loadData = async () => {
       setLoading(true);
       
-      // Імітація запиту до API
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      const foundProperty = mockProperties.find(p => p.id === resolvedParams.id);
-      
-      if (!foundProperty) {
-        notFound();
-        return;
+      if (useApi) {
+        try {
+          console.log('🔄 Завантажуємо з API...');
+          const data = (await fetchListing(propertyId)).data;
+          console.log('✅ Отримано з API:', data);
+          // Transform API data to Property format
+          const transformedData: Property = {
+            ...mockData,
+            id: data.id,
+            title: `${data.propertyType === 'HOUSE' ? 'Будинок' : data.propertyType} - ${data.dealType === 'SALE' ? 'Продаж' : data.dealType}`,
+            description: data.description,
+            category: data.dealType === 'SALE' ? 'sale' : 'rent',
+            type: data.propertyType?.toLowerCase() || 'house',
+            pricing: {
+              ...mockData.pricing,
+              ...(typeof data.priceInfo === 'string' ? JSON.parse(data.priceInfo) : data.priceInfo || {}),
+            },
+            features: {
+              ...mockData.features,
+              ...(typeof data.basicInfo === 'string' ? JSON.parse(data.basicInfo) : data.basicInfo || {}),
+            },
+            views: data.viewsCount || 0,
+            favorites: data.favoritesCount || 0,
+            realtor: {
+              ...mockData.realtor,
+              id: data.realtor?.id || mockData.realtor.id,
+              username: `${data.realtor?.profile?.firstName || 'Unknown'}_${data.realtor?.profile?.lastName || 'User'}`.toLowerCase(),
+              email: data.realtor?.email || mockData.realtor.email,
+              agencyName: data.realtor?.profile?.agencyName || mockData.realtor.agencyName,
+              rating: data.realtor?.profile?.rating || mockData.realtor.rating,
+              workExperience: data.realtor?.profile?.experienceYears || mockData.realtor.workExperience,
+              isVerified: data.realtor?.profile?.verificationStatus === 'VERIFIED',
+            },
+            media: {
+              images: data.media?.map((media: any, index: number) => ({
+                id: media.id,
+                url: media.fileUrl,
+                thumbnail: media.fileUrl,
+                alt: media.altText || `Property image ${index + 1}`,
+                order: media.sortOrder || index + 1,
+              })) || mockData.media.images,
+              videos: [],
+            },
+          };
+          
+          setApiData(transformedData);
+        } catch (error) {
+          console.error('❌ Помилка API, використовуємо mock дані');
+          setApiData(null);
+        }
       }
       
-      setProperty(foundProperty);
-      setLoading(false);
+      setTimeout(() => setLoading(false), 500);
     };
 
-    loadProperty();
-  }, [resolvedParams]);
+    loadData();
+  }, [propertyId, useApi]);
+
+  const data = (useApi && apiData) ? apiData : mockData;
 
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-700">Завантаження...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto mb-4"></div>
+          <p>Завантажуємо оголошення...</p>
+          <p className="text-sm text-gray-500">ID: {propertyId}</p>
         </div>
       </div>
     );
   }
 
-  if (!property) {
-    notFound();
-    return null;
-  }
-
   return (
-    <div className="flex-1 w-full h-[100vh] flex flex-row overflow-hidden">
-      {/* Ліва частина - інформація про об'єкт та ріелторів */}
-      <div className="w-1/2 max-w-none flex flex-col overflow-y-auto h-full">
-        <div className="p-6 space-y-6">
-          {/* Навігаційні хлібні крошки */}
-          <nav>
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              <a href="/" className="hover:text-brand-500 transition-colors">
-                Головна
-              </a>
-              <span>/</span>
-              <a href="/search" className="hover:text-brand-500 transition-colors">
-                Пошук
-              </a>
-              <span>/</span>
-              <span className="text-gray-900">{property.title}</span>
-            </div>
-          </nav>
-
-          {/* Основна інформація про об'єкт */}
-          <div className="bg-white rounded-2xl p-6 shadow-lg">
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900 mb-2">
-                  {property.title}
-                </h1>
-                <div className="flex items-center gap-2 text-gray-500 mb-4">
-                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24">
-                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="currentColor" strokeWidth="2"/>
-                    <circle cx="12" cy="9" r="2.5" stroke="currentColor" strokeWidth="2"/>
-                  </svg>
-                  {property.location.address}, {property.location.district}
-                </div>
-              </div>
-              <button className="text-brand-500 hover:text-brand-600 transition-colors p-2">
-                <svg width="24" height="24" fill="none" viewBox="0 0 24 24">
-                  <path d="M12 21s-6.5-5.2-9-8.7C-1.5 7.2 4.5 2.5 8.5 6.3c1.7 1.6 3.5 1.6 5.1 0C19.5 2.5 25.5 7.2 21 12.3c-2.5 3.5-9 8.7-9 8.7z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </button>
-            </div>
-            
-            {/* Ціна */}
-            <div className="mb-6">
-              <div className="text-3xl font-bold text-gray-900 mb-1">
-                {property.pricing.price.toLocaleString('uk-UA')} грн
-                {property.category === 'rent' && <span className="text-lg text-gray-500">/міс</span>}
-              </div>
-              {property.pricing.pricePerSqm && (
-                <div className="text-gray-500">
-                  {property.pricing.pricePerSqm.toLocaleString('uk-UA')} грн/м²
-                </div>
-              )}
-            </div>
-
-            {/* Основні характеристики в рядок */}
-            <div className="grid grid-cols-4 gap-3 mb-6">
-              <div className="text-center p-3 bg-slate-50 rounded-lg">
-                <div className="text-lg font-bold text-gray-900">{property.features.rooms}</div>
-                <div className="text-xs text-gray-500">кімнат</div>
-              </div>
-              <div className="text-center p-3 bg-slate-50 rounded-lg">
-                <div className="text-lg font-bold text-gray-900">{property.features.totalArea}</div>
-                <div className="text-xs text-gray-500">м²</div>
-              </div>
-              <div className="text-center p-3 bg-slate-50 rounded-lg">
-                <div className="text-lg font-bold text-gray-900">{property.features.floor}</div>
-                <div className="text-xs text-gray-500">поверх</div>
-              </div>
-              <div className="text-center p-3 bg-slate-50 rounded-lg">
-                <div className="text-lg font-bold text-gray-900">{property.features.buildYear}</div>
-                <div className="text-xs text-gray-500">рік</div>
-              </div>
-            </div>
-
-            {/* Опис */}
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">Опис</h3>
-              <p className="text-gray-700 leading-relaxed text-sm">
-                {property.description}
-              </p>
-            </div>
+    <div className="h-screen flex flex-col">
+      <div style={{background: '#ffeeba', color: '#333', padding: 8, marginBottom: 8}}>
+        DEBUG: propertyId = {propertyId}
+      </div>
+      {/* Header з breadcrumbs та toggle */}
+      <div className="bg-white border-b border-gray-200 px-6 py-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <nav className="text-sm text-gray-500 mb-1">
+              <span>Головна</span> / <span>Пошук</span> / <span className="text-gray-900">Оголошення</span>
+            </nav>
+            <h1 className="text-xl font-bold text-gray-900">
+              {data.title} • {data.location.address}
+            </h1>
           </div>
-
-          {/* Компактний блок з ріелтором */}
-          <div className="bg-white rounded-2xl p-4 shadow-lg">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Ріелтор</h3>
-            <div className="flex items-center gap-3 mb-4">
-              <img 
-                src={property.realtor.avatar} 
-                alt={property.realtor.username}
-                className="w-12 h-12 rounded-full object-cover"
-              />
-              <div className="flex-1">
-                <h4 className="font-medium text-gray-900 text-sm">{property.realtor.username}</h4>
-                <p className="text-gray-600 text-xs">{property.realtor.agencyName}</p>
-                <div className="flex items-center gap-1 text-xs">
-                  <span className="text-yellow-500">⭐</span>
-                  <span className="text-gray-700">{property.realtor.rating}</span>
-                  <span className="text-gray-500">({property.realtor.reviewsCount})</span>
-                </div>
-              </div>
+          <div className="flex items-center gap-3">
+            {/* Toggle для тестування */}
+            <button
+              onClick={() => setUseApi(!useApi)}
+              className={`px-3 py-1 rounded text-sm ${useApi ? 'bg-green-500 text-white' : 'bg-gray-300 text-gray-700'}`}
+            >
+              {useApi ? 'API' : 'Mock'}
+            </button>
+            <div className="text-sm text-gray-500">
+              👁️ {data.views} • ❤️ {data.favorites}
             </div>
-            
-            {/* Кнопки контакту */}
-            <div className="space-y-2">
-              <button className="w-full bg-brand-500 hover:bg-brand-600 text-white py-2.5 rounded-lg font-medium transition-colors text-sm">
-                📞 {property.realtor.phone}
-              </button>
-              <button className="w-full bg-gray-100 hover:bg-gray-200 text-gray-900 py-2.5 rounded-lg font-medium transition-colors text-sm">
-                💬 Написати повідомлення
-              </button>
-            </div>
-          </div>
-
-          {/* Детальні характеристики */}
-          <div className="bg-white rounded-2xl p-4 shadow-lg">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Характеристики</h3>
-            <div className="grid grid-cols-1 gap-2 text-sm">
-              <div className="flex justify-between py-1">
-                <span className="text-gray-500">Поверх:</span>
-                <span className="font-medium">{property.features.floor} з {property.features.totalFloors}</span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span className="text-gray-500">Житлова площа:</span>
-                <span className="font-medium">{property.features.livingArea} м²</span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span className="text-gray-500">Площа кухні:</span>
-                <span className="font-medium">{property.features.kitchenArea} м²</span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span className="text-gray-500">Рік будівництва:</span>
-                <span className="font-medium">{property.features.buildYear}</span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span className="text-gray-500">Стан:</span>
-                <span className="font-medium">{property.features.condition}</span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span className="text-gray-500">Опалення:</span>
-                <span className="font-medium">{property.features.heating}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Розташування */}
-          <div className="bg-white rounded-2xl p-4 shadow-lg">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Розташування</h3>
-            <p className="text-gray-600 text-sm">{property.location.address}, {property.location.district}</p>
-          </div>
-
-          {/* Схожі оголошення */}
-          <div className="bg-white rounded-2xl p-4 shadow-lg">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Схожі оголошення</h3>
-            <p className="text-gray-600 text-sm">Схожі оголошення будуть додані пізніше</p>
           </div>
         </div>
       </div>
 
-      {/* Права частина - вкладки з фото та картою */}
-      <div className="w-1/2 h-full overflow-hidden bg-gray-900">
-        <div className="h-full flex flex-col">
-          {/* Навігація вкладок */}
-          <div className="flex bg-white border-b flex-shrink-0">
-            <button 
-              className={`flex-1 py-3 px-4 text-sm font-medium transition-colors ${
-                activeTab === 'photos' 
-                  ? 'text-brand-500 border-b-2 border-brand-500 bg-white' 
-                  : 'text-gray-500 hover:text-gray-700 bg-gray-50'
-              }`}
-              onClick={() => setActiveTab('photos')}
-            >
-              📷 Фото ({property.media.images.length})
-            </button>
-            <button 
-              className={`flex-1 py-3 px-4 text-sm font-medium transition-colors ${
-                activeTab === 'map' 
-                  ? 'text-brand-500 border-b-2 border-brand-500 bg-white' 
-                  : 'text-gray-500 hover:text-gray-700 bg-gray-50'
-              }`}
-              onClick={() => setActiveTab('map')}
-            >
-              🗺️ Карта
-            </button>
-          </div>
+      {/* Main content - Scrollable content left + Tabbed gallery/map right */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Left side - Scrollable content */}
+        <div className="w-1/2 flex flex-col overflow-hidden">
+          <div className="flex-1 overflow-y-auto">
+            {/* Property Characteristics */}
+            <div className="p-6 border-b border-gray-200">
+              <PropertyCharacteristics property={data} />
+            </div>
 
-          {/* Контент вкладок */}
-          <div className="flex-1 overflow-hidden h-full">
-            {activeTab === 'photos' ? (
-              <PhotoGrid images={property.media.images} />
-            ) : (
-              <LocationMap 
-                coordinates={property.location.coordinates}
-                address={property.location.address}
-                title={property.title}
+            {/* Realtor Info */}
+            <div className="p-6 border-b border-gray-200">
+              <RealtorInfo realtor={data.realtor} />
+            </div>
+
+            {/* Contact Buttons */}
+            <div className="p-6 border-b border-gray-200">
+              <ContactButtons 
+                realtor={data.realtor} 
+                property={data}
               />
-            )}
+            </div>
+
+            {/* Similar Properties */}
+            <div className="p-6">
+              <SimilarProperties currentProperty={data} />
+            </div>
           </div>
+        </div>
+
+        {/* Right side - Photo Gallery or Map (full height, no padding) */}
+        <div className="w-1/2 flex flex-col border-l border-gray-200">
+          {/* Content based on active tab */}
+          {activeTab === 'photos' ? (
+            <PhotoGallery 
+              images={data.media.images} 
+              showTabs={true}
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
+            />
+          ) : (
+            <div className="h-full relative">
+              {/* Tab buttons overlay for map */}
+              <div className="absolute top-4 right-4 z-10 flex bg-white/90 backdrop-blur-sm rounded-lg shadow-lg overflow-hidden">
+                <button
+                  onClick={() => setActiveTab('photos')}
+                  className={`px-4 py-2 text-sm font-medium transition-colors ${
+                    activeTab === 'photos'
+                      ? 'bg-orange-500 text-white'
+                      : 'text-gray-700 hover:bg-gray-100'
+                  }`}
+                >
+                  Фото ({data.media.images.length})
+                </button>
+                <button
+                  onClick={() => setActiveTab('map')}
+                  className={`px-4 py-2 text-sm font-medium transition-colors ${
+                    activeTab === 'map'
+                      ? 'bg-orange-500 text-white'
+                      : 'text-gray-700 hover:bg-gray-100'
+                  }`}
+                >
+                  Карта
+                </button>
+              </div>
+              
+              <LocationMap 
+                coordinates={data.location.coordinates}
+                address={data.location.address}
+                title={data.title}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>

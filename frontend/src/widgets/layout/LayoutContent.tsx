@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useAppContext } from '../../contexts/AppContext';
 import { NavigationSection } from '../../shared/types';
 import Sidebar from '../navigation/Sidebar';
-import TopBar from '../navigation/TopBar';
+import Header from '../navigation/Header';
 
 interface LayoutContentProps {
   children: ReactNode;
@@ -14,6 +14,7 @@ interface LayoutContentProps {
 const LayoutContent: React.FC<LayoutContentProps> = ({ children }) => {
   const pathname = usePathname();
   const isPropertyDetails = pathname?.startsWith('/property/');
+  const isSearchPage = pathname === '/search';
   
   const {
     state: { activeSection, isSidebarOpen, isAuthenticated, user },
@@ -33,10 +34,11 @@ const LayoutContent: React.FC<LayoutContentProps> = ({ children }) => {
   const handleAuthAction = (action: 'login' | 'register') => {
     // Handle auth action
     console.log('Auth action:', action);
+    // TODO: Implement auth logic
   };
 
-  if (isPropertyDetails) {
-    // Спеціальний layout для сторінки деталей оголошення
+  if (isPropertyDetails || isSearchPage) {
+    // Спеціальний layout для сторінки деталей оголошення та пошуку
     return (
       <div className="flex h-screen overflow-hidden">
         <Sidebar
@@ -47,21 +49,21 @@ const LayoutContent: React.FC<LayoutContentProps> = ({ children }) => {
         />
 
         <div className="flex-1 flex flex-col pl-0 md:pl-20 h-full">
-          <TopBar
+          <Header
             onMenuToggle={toggleSidebar}
             isMenuOpen={isSidebarOpen}
             onAuthAction={handleAuthAction}
             isAuthenticated={isAuthenticated}
             username={user?.username}
           />
-          <main className="flex-1 mt-14 overflow-hidden">{children}</main>
+          <main className="flex-1 mt-16 overflow-hidden">{children}</main>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-gray-50">
       <Sidebar
         isOpen={isSidebarOpen}
         onToggle={toggleSidebar}
@@ -70,14 +72,14 @@ const LayoutContent: React.FC<LayoutContentProps> = ({ children }) => {
       />
 
       <div className="flex-1 flex flex-col pl-0 md:pl-20">
-        <TopBar
+        <Header
           onMenuToggle={toggleSidebar}
           isMenuOpen={isSidebarOpen}
           onAuthAction={handleAuthAction}
           isAuthenticated={isAuthenticated}
           username={user?.username}
         />
-        <main className="flex-1 p-4 md:p-8 mt-14">{children}</main>
+        <main className="flex-1 p-4 md:p-8 mt-16 bg-white">{children}</main>
       </div>
     </div>
   );

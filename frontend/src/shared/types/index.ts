@@ -247,6 +247,70 @@ export interface SearchFormData {
   section: NavigationSection;
 }
 
+// Multi-step add listing form data
+export interface AddListingData {
+  // Крок 1: Базова інформація
+  category: PropertyCategory;
+  type: PropertyType;
+  rentType?: RentType;
+  buildingType?: BuildingType;
+  rooms: number;
+  floor: number;
+  totalFloors: number;
+  totalArea: number;
+  livingArea?: number;
+  kitchenArea?: number;
+
+  // Крок 2: Характеристики
+  wallMaterial?: string;
+  ceilingHeight?: number;
+  heating: HeatingType;
+  balconyType?: string;
+  hasBalcony: boolean;
+  hasLoggia: boolean;
+  condition: PropertyCondition;
+  bathroomType?: string;
+  hasElevator: boolean;
+  hasGarage: boolean;
+  parkingType: ParkingType;
+  hasSecurity: boolean;
+  utilities: string[];
+  appliances: string[];
+  furniture: string[];
+
+  // Крок 3: Локація та ціна
+  address: string;
+  city: string;
+  district: string;
+  region: string;
+  coordinates: {
+    lat: number;
+    lng: number;
+  };
+  description: string;
+  price: number;
+  currency: 'UAH' | 'USD' | 'EUR';
+  commission?: number;
+  deposit?: number;
+  utilitiesCost?: number;
+  priceNegotiable: boolean;
+
+  // Крок 4: Фото та розклад
+  images: File[];
+  videos?: File[];
+  schedule: {
+    availableFrom?: string;
+    viewingSchedule: {
+      day: string;
+      timeSlots: {
+        start: string;
+        end: string;
+        available: boolean;
+      }[];
+    }[];
+  };
+}
+
 export interface PropertyFormData {
   // Базова інформація
   title: string;

@@ -1,7 +1,7 @@
 import { ApiResponse, ApiError } from '../types';
 
 // Base API configuration
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 
 // Request configuration
 interface RequestConfig extends RequestInit {
@@ -88,7 +88,17 @@ class ApiClient {
       );
     }
 
-    return data;
+    // Check if response is already in ApiResponse format
+    if (data && typeof data === 'object' && 'success' in data && 'data' in data) {
+      return data;
+    }
+
+    // Wrap raw backend response in ApiResponse format
+    return {
+      success: true,
+      data: data,
+      message: 'Success'
+    };
   }
 
   // Generic request method
@@ -197,6 +207,43 @@ class ApiClient {
       method: 'DELETE',
     });
   }
+
+  // ===== FAVORITES API =====
+  
+  // Get user's favorite listings
+  async getFavorites(): Promise<ApiResponse<any>> {
+    return this.get('/api/users/favorites');
+  }
+
+  // Add listing to favorites
+  async addToFavorites(listingId: string): Promise<ApiResponse<any>> {
+    return this.post('/api/users/favorites', { listingId });
+  }
+
+  // Remove listing from favorites
+  async removeFromFavorites(listingId: string): Promise<ApiResponse<any>> {
+    return this.delete(`/api/users/favorites/${listingId}`);
+  }
+
+  // Check if listing is in favorites
+  async checkFavoriteStatus(listingId: string): Promise<ApiResponse<any>> {
+    return this.get(`/api/users/favorites/${listingId}/check`);
+  }
+
+  // Toggle favorite status
+  async toggleFavorite(listingId: string): Promise<ApiResponse<any>> {
+    try {
+      const statusResponse = await this.checkFavoriteStatus(listingId);
+      
+      if (statusResponse.success && statusResponse.data.isFavorite) {
+        return this.removeFromFavorites(listingId);
+      } else {
+        return this.addToFavorites(listingId);
+      }
+    } catch (error) {
+      throw error;
+    }
+  }
 }
 
 // Create default API client instance
@@ -206,83 +253,85 @@ export const apiClient = new ApiClient();
 export const api = {
   // Authentication
   auth: {
-    login: (email: string, password: string) => apiClient.post('/auth/login', { email, password }),
-    register: (userData: any) => apiClient.post('/auth/register', userData),
-    logout: () => apiClient.post('/auth/logout'),
-    refresh: () => apiClient.post('/auth/refresh'),
-    forgotPassword: (email: string) => apiClient.post('/auth/forgot-password', { email }),
+    login: (email: string, password: string) => apiClient.post('/api/auth/login', { email, password }),
+    register: (userData: any) => apiClient.post('/api/auth/register', userData),
+    logout: () => apiClient.post('/api/auth/logout'),
+    refresh: () => apiClient.post('/api/auth/refresh'),
+    forgotPassword: (email: string) => apiClient.post('/api/auth/forgot-password', { email }),
     resetPassword: (token: string, password: string) =>
-      apiClient.post('/auth/reset-password', { token, password }),
+      apiClient.post('/api/auth/reset-password', { token, password }),
   },
 
   // Properties
   properties: {
-    getAll: (params?: any) => apiClient.get('/properties', params),
-    getById: (id: string) => apiClient.get(`/properties/${id}`),
-    create: (data: any) => apiClient.post('/properties', data),
-    update: (id: string, data: any) => apiClient.put(`/properties/${id}`, data),
-    delete: (id: string) => apiClient.delete(`/properties/${id}`),
-    search: (filters: any) => apiClient.post('/properties/search', filters),
+    getAll: (params?: any) => apiClient.get('/api/listings', params),
+    getById: (id: string) => apiClient.get(`/api/listings/${id}`),
+    create: (data: any) => apiClient.post('/api/listings', data),
+    update: (id: string, data: any) => apiClient.put(`/api/listings/${id}`, data),
+    delete: (id: string) => apiClient.delete(`/api/listings/${id}`),
+    search: (filters: any) => apiClient.post('/api/listings/search', filters),
     uploadImages: (id: string, files: FormData) =>
-      apiClient.post(`/properties/${id}/images`, files),
+      apiClient.post(`/api/listings/${id}/images`, files),
   },
 
   // Users
   users: {
-    getProfile: () => apiClient.get('/users/profile'),
-    updateProfile: (data: any) => apiClient.put('/users/profile', data),
-    uploadAvatar: (file: FormData) => apiClient.post('/users/avatar', file),
-    getRealtors: (params?: any) => apiClient.get('/users/realtors', params),
-    getRealtorById: (id: string) => apiClient.get(`/users/realtors/${id}`),
+    getProfile: () => apiClient.get('/api/users/profile'),
+    updateProfile: (data: any) => apiClient.put('/api/users/profile', data),
+    uploadAvatar: (file: FormData) => apiClient.post('/api/users/avatar', file),
+    getRealtors: (params?: any) => apiClient.get('/api/users/realtors', params),
+    getRealtorById: (id: string) => apiClient.get(`/api/users/realtors/${id}`),
+  },
+
+  // Favorites
+  favorites: {
+    getAll: () => apiClient.getFavorites(),
+    add: (listingId: string) => apiClient.addToFavorites(listingId),
+    remove: (listingId: string) => apiClient.removeFromFavorites(listingId),
+    check: (listingId: string) => apiClient.checkFavoriteStatus(listingId),
+    toggle: (listingId: string) => apiClient.toggleFavorite(listingId),
   },
 
   // Reviews
   reviews: {
     getByRealtor: (realtorId: string, params?: any) =>
-      apiClient.get(`/reviews/realtor/${realtorId}`, params),
-    create: (data: any) => apiClient.post('/reviews', data),
-    update: (id: string, data: any) => apiClient.put(`/reviews/${id}`, data),
-    delete: (id: string) => apiClient.delete(`/reviews/${id}`),
+      apiClient.get(`/api/reviews/realtor/${realtorId}`, params),
+    create: (data: any) => apiClient.post('/api/reviews', data),
+    update: (id: string, data: any) => apiClient.put(`/api/reviews/${id}`, data),
+    delete: (id: string) => apiClient.delete(`/api/reviews/${id}`),
   },
 
   // Messages
   messages: {
-    getChats: () => apiClient.get('/messages/chats'),
+    getChats: () => apiClient.get('/api/messages/chats'),
     getChatMessages: (chatId: string, params?: any) =>
-      apiClient.get(`/messages/chats/${chatId}`, params),
-    sendMessage: (chatId: string, data: any) => apiClient.post(`/messages/chats/${chatId}`, data),
-    markAsRead: (chatId: string) => apiClient.patch(`/messages/chats/${chatId}/read`),
-  },
-
-  // Favorites
-  favorites: {
-    getAll: () => apiClient.get('/favorites'),
-    add: (propertyId: string) => apiClient.post('/favorites', { propertyId }),
-    remove: (propertyId: string) => apiClient.delete(`/favorites/${propertyId}`),
+      apiClient.get(`/api/messages/chats/${chatId}`, params),
+    sendMessage: (chatId: string, data: any) => apiClient.post(`/api/messages/chats/${chatId}`, data),
+    markAsRead: (chatId: string) => apiClient.patch(`/api/messages/chats/${chatId}/read`),
   },
 
   // Analytics
   analytics: {
-    getPropertyStats: (propertyId: string) => apiClient.get(`/analytics/properties/${propertyId}`),
-    getRealtorStats: () => apiClient.get('/analytics/realtor'),
+    getPropertyStats: (propertyId: string) => apiClient.get(`/api/analytics/properties/${propertyId}`),
+    getRealtorStats: () => apiClient.get('/api/analytics/realtor'),
   },
 
   // Moderation
   moderation: {
-    getPendingProperties: (params?: any) => apiClient.get('/moderation/properties', params),
+    getPendingProperties: (params?: any) => apiClient.get('/api/moderation/properties', params),
     approveProperty: (id: string, data?: any) =>
-      apiClient.post(`/moderation/properties/${id}/approve`, data),
+      apiClient.post(`/api/moderation/properties/${id}/approve`, data),
     rejectProperty: (id: string, data: any) =>
-      apiClient.post(`/moderation/properties/${id}/reject`, data),
-    getReports: (params?: any) => apiClient.get('/moderation/reports', params),
+      apiClient.post(`/api/moderation/properties/${id}/reject`, data),
+    getReports: (params?: any) => apiClient.get('/api/moderation/reports', params),
   },
 
   // Misc
   misc: {
-    getRegions: () => apiClient.get('/misc/regions'),
+    getRegions: () => apiClient.get('/api/misc/regions'),
     getCities: (regionId?: string) =>
-      apiClient.get('/misc/cities', regionId ? { regionId } : undefined),
-    getDistricts: (cityId: string) => apiClient.get('/misc/districts', { cityId }),
+      apiClient.get('/api/misc/cities', regionId ? { regionId } : undefined),
+    getDistricts: (cityId: string) => apiClient.get('/api/misc/districts', { cityId }),
   },
 };
 

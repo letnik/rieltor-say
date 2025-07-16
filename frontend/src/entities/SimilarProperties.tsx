@@ -1,5 +1,6 @@
 import { Property } from '../shared/types';
 import PropertyCard from './PropertyCard';
+import Link from 'next/link';
 
 interface SimilarPropertiesProps {
   currentProperty: Property;
@@ -364,7 +365,7 @@ export default function SimilarProperties({ currentProperty }: SimilarProperties
         {filteredSimilarProperties.map((property) => (
           <div key={property.id} className="border-b border-[#F1F5F9] last:border-b-0">
             <div className="py-4 first:pt-0 last:pb-0">
-              <a 
+              <Link 
                 href={`/property/${property.id}`}
                 className="block hover:bg-[#F8FAFC] -mx-2 px-2 rounded-[12px] transition-colors"
               >
@@ -413,7 +414,7 @@ export default function SimilarProperties({ currentProperty }: SimilarProperties
                     </div>
                   </div>
                 </div>
-              </a>
+              </Link>
             </div>
           </div>
         ))}

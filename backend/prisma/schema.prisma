@@ -1,0 +1,169 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id               String           @id @default(uuid())
+  email            String           @unique
+  phone            String?          @unique
+  passwordHash     String
+  role             String           @default("CLIENT")
+  emailVerifiedAt  DateTime?
+  phoneVerifiedAt  DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  deletedAt        DateTime?
+  favorites        Favorite[]
+  listingContacts  ListingContact[]
+  listingViews     ListingView[]
+  listings         Listing[]
+  receivedMessages Message[]        @relation("ReceivedMessages")
+  sentMessages     Message[]        @relation("SentMessages")
+  realtorProfile   RealtorProfile?
+  reviewsReceived  Review[]         @relation("ReviewsReceived")
+  reviewsGiven     Review[]         @relation("ReviewsGiven")
+
+  @@map("users")
+}
+
+model RealtorProfile {
+  id                 String   @id @default(uuid())
+  userId             String   @unique
+  firstName          String
+  lastName           String
+  agencyName         String?
+  licenseNumber      String?
+  verificationStatus String   @default("PENDING")
+  rating             Float    @default(0)
+  reviewsCount       Int      @default(0)
+  experienceYears    Int      @default(0)
+  specializations    String
+  description        String?
+  website            String?
+  socialLinks        String?
+  verificationDocs   String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("realtor_profiles")
+}
+
+model Listing {
+  id                   String           @id @default(uuid())
+  realtorId            String
+  propertyType         String
+  dealType             String
+  status               String           @default("ACTIVE")
+  basicInfo            String
+  characteristics      String
+  location             String
+  priceInfo            String
+  description          String?
+  availabilitySchedule String
+  viewsCount           Int              @default(0)
+  contactsCount        Int              @default(0)
+  favoritesCount       Int              @default(0)
+  featuredUntil        DateTime?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  deletedAt            DateTime?
+  favorites            Favorite[]
+  contacts             ListingContact[]
+  media                ListingMedia[]
+  views                ListingView[]
+  realtor              User             @relation(fields: [realtorId], references: [id], onDelete: Cascade)
+  reviews              Review[]
+
+  @@map("listings")
+}
+
+model ListingMedia {
+  id        String   @id @default(uuid())
+  listingId String
+  fileUrl   String
+  fileType  String
+  sortOrder Int      @default(0)
+  isMain    Boolean  @default(false)
+  altText   String?
+  metadata  String?
+  createdAt DateTime @default(now())
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@map("listing_media")
+}
+
+model Favorite {
+  id        String   @id @default(uuid())
+  userId    String
+  listingId String
+  createdAt DateTime @default(now())
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, listingId])
+  @@map("favorites")
+}
+
+model Message {
+  id          String    @id @default(uuid())
+  senderId    String
+  recipientId String
+  listingId   String?
+  content     String
+  messageType String    @default("text")
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+  recipient   User      @relation("ReceivedMessages", fields: [recipientId], references: [id], onDelete: Cascade)
+  sender      User      @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}
+
+model ListingView {
+  id        String   @id @default(uuid())
+  listingId String
+  userId    String?
+  viewerIp  String
+  sessionId String?
+  viewedAt  DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@map("listing_views")
+}
+
+model ListingContact {
+  id          String   @id @default(uuid())
+  listingId   String
+  userId      String?
+  contactType String
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+  user        User?    @relation(fields: [userId], references: [id])
+  listing     Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@map("listing_contacts")
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  listingId  String?
+  reviewerId String
+  revieweeId String
+  rating     Int
+  comment    String?
+  reviewType String   @default("listing")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  reviewee   User     @relation("ReviewsReceived", fields: [revieweeId], references: [id], onDelete: Cascade)
+  reviewer   User     @relation("ReviewsGiven", fields: [reviewerId], references: [id], onDelete: Cascade)
+  listing    Listing? @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@map("reviews")
+}

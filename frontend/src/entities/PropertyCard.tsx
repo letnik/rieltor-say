@@ -1,10 +1,11 @@
-import { Property } from './index';
+import { Property } from '../shared/types';
+import Link from 'next/link';
 
 interface PropertyCardProps {
   property: Property & { distance?: number };
 }
 
-export default function PropertyCard({ property }: PropertyCardProps) {
+const PropertyCard: React.FC<PropertyCardProps> = ({ property }) => {
   const formatDistance = (distance?: number) => {
     if (!distance) return '2,0 км'; // Fallback
     if (distance < 1) {
@@ -16,7 +17,7 @@ export default function PropertyCard({ property }: PropertyCardProps) {
   return (
     <a 
       href={`/property/${property.id}`}
-      className="flex bg-white shadow-lg rounded-2xl mb-6 overflow-hidden hover:shadow-xl transition-all duration-200 block"
+      className="flex bg-white shadow-lg rounded-2xl mb-6 overflow-hidden hover:shadow-xl transition-all duration-200 block cursor-pointer"
     >
       <img
         src={property.media.images[0]?.url}
@@ -34,19 +35,6 @@ export default function PropertyCard({ property }: PropertyCardProps) {
                 {property.location.city}, {property.location.district}
               </div>
             </div>
-            <button 
-              className="text-brand-500 hover:text-brand-600 transition-colors"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                // TODO: додати в улюблені
-                console.log('Added to favorites:', property.id);
-              }}
-            >
-              <svg width="24" height="24" fill="none" viewBox="0 0 24 24">
-                <path d="M12 21s-6.5-5.2-9-8.7C-1.5 7.2 4.5 2.5 8.5 6.3c1.7 1.6 3.5 1.6 5.1 0C19.5 2.5 25.5 7.2 21 12.3c-2.5 3.5-9 8.7-9 8.7z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            </button>
           </div>
           <div className="flex gap-6 mt-2 mb-3 text-sm text-gray-700">
             <div className="flex items-center gap-1">
@@ -90,3 +78,5 @@ export default function PropertyCard({ property }: PropertyCardProps) {
     </a>
   );
 } 
+
+export default PropertyCard; 
