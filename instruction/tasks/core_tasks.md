@@ -35,11 +35,11 @@
 - [x] **BE-008** Оновити логування
 
 #### 2. Створення API Routes (КРИТИЧНІ) 🔴 ОЧІКУЄ
-- [ ] **BE-009** Створити auth routes (`/api/auth`)
-  - POST /api/auth/register - реєстрація з ролями
-  - POST /api/auth/login - вхід в систему
-  - POST /api/auth/logout - вихід з системи
-  - POST /api/auth/refresh - оновлення токена
+- [x] **BE-009** Створити auth routes (`/api/auth`) ✅ ЗАВЕРШЕНО
+  - POST /api/auth/register - реєстрація з ролями ✅
+  - POST /api/auth/login - вхід в систему ✅
+  - POST /api/auth/logout - вихід з системи ✅
+  - POST /api/auth/refresh - оновлення токена ✅
 - [ ] **BE-010** Створити property routes (`/api/properties`)
   - GET /api/properties - список об'єктів
   - GET /api/properties/:id - деталі об'єкта
@@ -148,7 +148,7 @@
 - **Фронтенд:** 3% 🔴
 
 ### Критичні завдання:
-- **API routes:** 0/5 (0%) ← КРИТИЧНО
+- **API routes:** 1/5 (20%) ← В ПРОЦЕСІ
 - **Фронтенд сторінки:** 0/5 (0%) ← КРИТИЧНО
 - **CRUD операції:** 0/8 (0%)
 - **Система ролей:** 0/8 (0%)

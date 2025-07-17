@@ -121,4 +121,5 @@ prisma/migrations/
 _dump/ 
 
 # Вихідні матеріали, переписки, чорновики, фрагменти, які допомагають описати проект
-instruction/_reference/ 
+instruction/_reference/
+_референс/ 
