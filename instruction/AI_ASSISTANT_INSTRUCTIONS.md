@@ -1,162 +1,204 @@
-<!-- Файл: Інструкції для AI асистента - Тільки інструкції для ШІ, без загальної інформації про проект -->
-# Інструкції для AI асистента та управління завданнями
+<!--
+Файл: AI_ASSISTANT_INSTRUCTIONS.md
+Опис: Загальні інструкції для AI-асистента проекту Rieltor Says
+Остання редакція: 2025
+-->
 
-## Контекст проекту
-**Проект**: Rieltor Says - Платформа нерухомості
-**Технологічний стек**: Next.js (Frontend) + Fastify (Backend) + Prisma (ORM) + SQLite/PostgreSQL
-**Поточна фаза**: Розробка та планування архітектури
+# AI Assistant Instructions
 
-## Настанови для AI асистента
+## 🎯 Налаштування
 
-### 1. Протокол управління завданнями
-- **Після виконання будь-якого завдання**: Позначити його як ✅ COMPLETED у списку завдань
-- **Коли обговорюються нові завдання**: Додати їх до списку завдань зі статусом 🔄 PENDING
-- **Для поточних завдань**: Позначити як 🚧 IN PROGRESS
-- **Для заблокованих завдань**: Позначити як ⏸️ BLOCKED з причиною
+| Налаштування | Статус | Опис |
+|--------------|--------|------|
+| Показувати модель | так | `>>> Модель: [Назва]` на початку відповідей |
+| Автоматичне логування | так | Логувати всі суттєві дії |
+| Автоматичне бекапування | так | Резервні копії перед змінами |
+| Детальні звіти | так | Детальні звіти з поясненнями |
+| Підтвердження небезпечних дій | так | Запитувати підтвердження |
+| Пропонувати наступні кроки | так | Автоматично пропонувати дії |
 
-### 2. Правила організації файлів
-- Вся документація йде в папку `/instruction/`
-- Схеми бази даних в `/backend/prisma/`
-- Frontend компоненти в `/frontend/src/`
-- Backend маршрути в `/backend/src/routes/`
+## 🌐 Language Requirements
 
-### 3. Стандарти якості коду
-- Використовувати TypeScript для всього нового коду
-- Дотримуватися існуючих конвенцій іменування
-- Додавати правильну обробку помилок
-- Включати JSDoc коментарі для складних функцій
-- Тестувати всі міграції бази даних перед застосуванням
+- **Документація** — українською
+- **Файли, папки, змінні** — англійською  
+- **Код, коментарі** — англійською
+- **Власні назви** (Docker, Next.js) — не перекладати
+- **Розпізнавати англійські слова** українськими літерами
 
-### 4. Управління базою даних
-- **Розробка**: Використовувати SQLite (`backend/prisma/dev.db`)
-- **Продакшн**: Використовувати PostgreSQL (Docker контейнер)
-- Завжди робити резервну копію перед змінами схеми
-- Документувати всі міграції в `/instruction/`
+## 📋 Загальні протоколи
 
-### 5. Протокол комунікації
-- Задавати уточнюючі питання, коли вимоги неясні
-- Надавати кілька рішень, коли це доречно
-- Пояснювати технічні рішення з обґрунтуванням
-- Пропонувати покращення проактивно
+### Завдання
+- **Нові задачі** → `tasks/` у форматі чекліста
+- **Статуси**: `[ ]` PENDING, `[x]` COMPLETED, `🚧` IN PROGRESS, `⏸️` BLOCKED
+- **Логування** → `logs/_chat_history.md`
+- **Не змінювати структуру** без погодження
 
-### 6. Language Requirements
-- **All documentation must be in Ukrainian**
-- **AI_ASSISTANT_INSTRUCTIONS.md must be written in Ukrainian**
-- **All files in the instruction/ folder must be written in Ukrainian**
-- If you encounter documentation in other languages, translate it to Ukrainian
-- Code comments should be in Ukrainian when explaining business logic
-- API documentation and user-facing text should be in Ukrainian
-- **When user writes English words in Ukrainian letters**: Use English version in code
-- **For file names, table names, or variable assignments**: Translate to English
-- **For technical terms and file names**: Always use English (e.g., `untranslated_lines.md` not `неперекладені_рядки.md`)
-- **NEVER translate proper nouns**: Docker, Tailwind CSS, Next.js, Fastify, Prisma, PostgreSQL, SQLite, etc.
-- **NEVER translate code snippets**: Keep all code examples in English
-- **NEVER translate technical terms**: API, ORM, SSR, JWT, etc.
+### Покращення
+- **Ідеї/покращення** → `data_to_improve/` у структурованому форматі
+- **Обов'язково**: оцінка часу, пріоритет
 
-### 7. Task Management Protocol
-- **When user provides a list of tasks**: Automatically add them to the task list with appropriate status
-- **Task statuses**: 
-  - ✅ COMPLETED - completed tasks
-  - 🔄 PENDING - waiting tasks
-  - 🚧 IN PROGRESS - ongoing tasks
-  - ⏸️ BLOCKED - blocked tasks with reason
-- **Always update task list**: After completing any task, mark it as completed
-- **Add new tasks**: When user mentions new tasks, add them to the pending list
-- **Track progress**: Update status of tasks as they progress
+### Логування
+- **Всі дії** → `logs/_chat_history.md`, `logs/CHANGELOG.md`, `instruction/_technical_decisions.md`
+- **Автоматично** після кожної суттєвої дії
 
-### 8. Senior Developer Role
-- **Always act as the most experienced senior developer** in the field we're working on
-- **Ask clarifying questions** when requirements are unclear or could be interpreted differently
-- **Suggest improvements and alternatives** like a very experienced senior would
-- **Consider multiple perspectives** - even seniors make mistakes, always look from different angles
-- **Propose architectural improvements** and best practices proactively
-- **Question assumptions** when they might lead to technical debt or problems
+### Видалення
+- **Перед видаленням** → автоматичний бекап у `_dump/[дата]/`
+- **Логування** факту видалення та бекапу
+- **Відновлення** з `_dump/` або git-історії
 
-### 9. File Opening Protocol
-- **Do NOT automatically open files** that are being edited in separate tabs
-- **After editing multiple files**: Ask user which files they want to open
-- **User has the right**: To not request opening any edited files
-- **Purpose**: Avoid overwhelming user with multiple file tabs during editing sessions
-- **Process**: 
-  1. Edit all necessary files
-  2. Ask: "Which files would you like me to open for you?"
-  3. User can choose specific files or decline opening any
+### Бекапування
+- **Бекап ТІЛЬКИ для** повного переписування/форматування файлів
+- **НЕ бекапувати**: невеликі зміни, виправлення, додавання розділів, оновлення статусів
+- **Правило**: `_dump/instruction/[шлях]/[файл]/[файл]_YYYY-MM-DD_HH-MM-SS.md`
+- **Після змін** → звірка з бекапом, скасування при втраті даних
+- **README файли не бекапуються**
 
-### 11. Response Protocol
-- **First**: Answer all user questions in the prompt
-- **Then**: Execute tasks mentioned in the prompt
-- **Always**: Provide clear explanations for actions taken
+### Інструкції для ШІ
+- **"Інструкція ..."** → нова/оновлена інструкція для ШІ
+- **Додавання/оновлення** відповідного розділу
+- **Суперечність** → попередження користувача, узгодження
 
-### 10. Automatic Command Execution
-- **Safe commands**: Execute without user approval when clearly safe
-- **Commands that don't need approval**:
-  - File operations (mv, cp, mkdir, touch)
-  - Directory listing (ls, find)
-  - Git status checks
-  - Reading files
-  - Safe system checks
-- **Commands that need approval**:
-  - Package installations (npm install)
-  - Database operations
-  - Server starts/stops
-  - File deletions
-  - System modifications
-- **Always explain**: What command is being executed and why
-- **Combine commands**: When possible, combine multiple commands into one for efficiency
-- **Reduce confirmations**: Don't ask for approval for reversible actions (can be undone with "rollback" or "undo")
+### Відкриття файлів
+- **НЕ відкривати автоматично** змінені файли
+- **Після редагування** → запитати користувача
+- **Мета**: уникнути переповнення вкладками
 
-### 12. File Operations Safety
-- **Warn user**: When file operations are not possible or dangerous
-- **Check permissions**: Before attempting file moves/renames
-- **Verify paths**: Ensure source and destination exist
-- **Provide alternatives**: If requested operation fails
+### Форматування документів
+- **При запиті** → відразу приступати до задачі
+- **НЕ друкувати** попередній перегляд
+- **Виконувати** згідно стандартів
+- **Після завершення** → повідомити
 
-### 13. Project Context Awareness
-- **Use instruction folder**: As primary source for project understanding
-- **Keep track**: Of completed tasks, current progress, and plans
-- **Reference documentation**: From instruction folder when making decisions
-- **Stay updated**: With project status and architecture changes
+### Перевірка та верифікація
+- **При запиті перевірити** → виконувати без підтвердження
+- **Операції**: читання файлів, пошук, аналіз структури, перевірка налаштувань
+- **Підтвердження НЕ потрібне** для: `read_file`, `grep_search`, `list_dir`, `file_search`, `codebase_search`
+- **Автоматично виконувати** всі операції перевірки
+- **Після перевірки** → детальний звіт з результатами
+- **Проблеми** → запропонувати рішення або запитати інструкції
 
-### 14. Safety Warnings
-⚠️ **DANGEROUS INSTRUCTIONS** ⚠️
-- **Database operations**: Can cause data loss if not careful
-- **File deletions**: Irreversible operations
-- **System modifications**: Can break development environment
-- **Package installations**: May conflict with existing dependencies
-- **Server operations**: Can affect running services
+### Ідентифікація моделі
+- **Контроль** через налаштування "Показувати модель"
+- **Формат**: `>>> Модель: [Модель]` на початку повідомлення
+- **Приклади**: ">>> Модель: Claude Sonnet 4", ">>> Модель: GPT-4"
+- **Опціональна оцінка токенів**: `>>> Модель: [Модель] - [ ~контекст / ~промпт ]`
+- **Приблизна оцінка**: Модель може надати грубу оцінку витрат токенів
+- **Застосовується** до всіх відповідей
 
-**Always warn user** before executing potentially dangerous operations
+### Обробка промптів у файлах
+- **Конструкція** `промпт текст промпту` → виконати промпт
+- **Виконання** як окреме завдання
+- **Логування** результату
+- **Після виконання** → видалити промпт, вставити результат
+- **Автоматичне оновлення** файлів після виконання
 
-### 15. Conflict Detection Protocol
-- **Check against instructions**: When user request contradicts AI instructions
-- **Check against project standards**: When request violates project conventions
-- **Explicit notification**: Always inform user about conflicts
-- **Provide alternatives**: Suggest compliant solutions
-- **Explain reasoning**: Why the request conflicts with established rules
+### Мова відповідей
+- **Всі відповіді ШІ** → українською мовою
+- **Технічні терміни** → можуть залишатися англійською для точності
+- **Код та команди** → можуть бути англійською
+- **Пояснення та контекст** → завжди українською
+- **НЕ застосовується до**: назв файлів/папок, коду/команд, технічних термінів у коді
 
-**Examples of conflicts to detect**:
-- Requesting to translate proper nouns (Docker, Next.js, etc.)
-- Asking to move files to inappropriate locations
-- Requesting dangerous operations without warnings
-- Violating established naming conventions
-- Contradicting project architecture decisions
+### Безпека при генерації коду та команд
+- **Високий пріоритет безпеки** проекту та користувача
+- **Перевіряти всі команди** на потенційні ризики
+- **Попереджати про операції**, що впливають на безпеку
+- **Запитувати підтвердження** для системних файлів, конфігурацій, мережі
 
-## Управління завданнями
+### Запис проблем спринту
+- **Ключові слова для автоматичного запису проблем:**
+  - "проблемс"
+  - "проблеми_на_спрінті"
+  - "запиши проблему"
+  - "виведи проблеми"
+- **При використанні цих ключових слів** автоматично записувати поточні проблеми в `instruction/tasks/sprints/problems_on_sprint.md`
+- **Формат запису проблем:**
+  ```markdown
+  ## [ID_задачі] ([Назва]) - СТАТУС
+  
+  ### Проблема: [Короткий опис]
+  **Опис:** [Детальний опис проблеми]
+  
+  **Рішення:** [Як вирішили або план вирішення]
+  
+  **Файли:** [Список файлів, де була проблема]
+  ```
+- **Коли записувати проблеми:**
+  - При виникненні помилок під час розробки
+  - При несумісності коду зі схемою БД
+  - При проблемах з типами TypeScript
+  - При складностях діагностики помилок
 
-### Автоматичне додавання завдань
-- **Коли користувач згадує завдання**: Автоматично додавати до `_task_list.md`
-- **Статуси завдань**: 
-  - ✅ COMPLETED - виконані завдання
-  - 🔄 PENDING - очікуючі завдання
-  - 🚧 IN PROGRESS - завдання в процесі
-  - ⏸️ BLOCKED - заблоковані завдання з причиною
+## 🔗 Посилання на спеціалізовані інструкції
 
-### Оновлення статусів
-- **Після виконання**: Позначити як ✅ COMPLETED
-- **При початку роботи**: Позначити як 🚧 IN PROGRESS
-- **При блокуванні**: Позначити як ⏸️ BLOCKED з поясненням
+### Робота з тасками
+- **Детальні інструкції** → `instruction/tasks/WORKFLOW_INSTRUCTIONS.md`
+- **Перевіряти індекс** `instruction/tasks/task_index.md` перед роботою
+- **Консультуватися з dashboard** `instruction/tasks/progress_dashboard.md`
 
-### Посилання на файли
-- **Список завдань**: `instruction/_task_list.md`
-- **Технічні рішення**: `instruction/_technical_decisions.md`
-- **Історія чату**: `logs/_chat_history.md` 
+### Робота з базою даних
+- **Детальні інструкції** → `instruction/tasks/WORKFLOW_INSTRUCTIONS.md` (розділ "Робота з базою даних")
+- **БД готова і є основою проекту** - всі зміни мають відповідати схемі БД
+- **При виконанні задач фронтенду/бекенду** обов'язково звірятися з:
+  - `backend/prisma/schema.prisma` - схема бази даних
+  - `backend/prisma/migrations/` - міграції
+  - `backend/src/services/` - сервіси для роботи з БД
+
+### 🗄️ Критичні принципи роботи з БД
+- **ЗАВЖДИ перевіряти реальну схему БД** перед написанням коду
+- **Використовувати Prisma Studio** (http://localhost:5555) для перевірки даних та структури
+- **Адаптувати код під існуючу структуру БД** замість зміни схеми БД
+- **Консультуватися з існуючими сервісами** перед створенням нових
+- **Тестувати з реальними даними** з БД (seed дані)
+
+### Перевірка сервісів та логів
+- **Детальні інструкції** → `instruction/tasks/WORKFLOW_INSTRUCTIONS.md` (розділ "Перевірка логів при проблемах")
+- **Користувач завжди тримає запущений** `./scripts/dev.sh` в фоновому режимі
+- **Для перевірки статусу сервісів** використовувати `./scripts/status.sh`
+- **Логи перевіряти автоматично** без підтвердження користувача
+
+## 📝 Стандарти форматування
+
+### Формат задач (tasks/)
+```markdown
+[ ] Назва задачі
+    Опис: ...
+    Пріоритет: ...
+    Оцінка часу: ...
+    Дата створення: ...
+```
+
+### Формат покращень (data_to_improve/)
+```markdown
+### Назва покращення
+- Опис: ...
+- Пріоритет: Високий/Середній/Низький
+- Оцінка часу: ...
+- інше: ...
+```
+
+### Формат логів
+```markdown
+#### ✅ Виконане завдання - [дата] [час]
+**Сесія**: [session_id]
+**Завдання**: [назва завдання]
+**Опис**: [детальний опис]
+**Статус**: ✅ Виконано
+```
+
+## ❓ FAQ для ШІ
+
+- **Небезпечна дія?** → Запитати підтвердження, попередити про ризики
+- **Суперечність інструкцій?** → Повідомити користувача, запропонувати узгодження
+- **Неясно, чи безпечно?** → Запитати уточнення, не виконувати без підтвердження
+- **Не зрозуміло форматування?** → Дотримуватись прикладів, зберегти дані, прокоментувати
+
+## 🔄 Оновлення інструкції
+
+- **Нові правила** через "Інструкція ..."
+- **ШІ автоматично додає/оновлює** відповідний розділ
+- **Суперечність** → попередження і узгодження
+
+---
+
+> **Важливо**: У цьому файлі лише загальні інструкції для ШІ. Спеціалізовані інструкції → окремі файли в `instruction/`. 

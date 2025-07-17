@@ -1,347 +1,314 @@
-import { FastifyInstance, FastifyPluginOptions } from 'fastify';
-import bcrypt from 'bcryptjs';
+import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
+import { AuthService } from '../services/auth.service.js';
+import { authenticate } from '../middleware/auth.js';
 
 // Validation schemas
 const registerSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
-  phone: z.string().optional(),
   firstName: z.string().min(2),
   lastName: z.string().min(2),
-  agencyName: z.string().optional(),
-  role: z.enum(['CLIENT', 'REALTOR']).default('CLIENT'),
+  role: z.enum(['CLIENT', 'REALTOR', 'AGENCY', 'ADMIN']),
+  phone: z.string().optional(),
 });
 
 const loginSchema = z.object({
   email: z.string().email(),
   password: z.string(),
-  rememberMe: z.boolean().default(false),
 });
 
-// Types
-interface AuthUser {
-  id: string;
-  email: string;
-  role: string;
-  realtorProfile?: {
+const refreshSchema = z.object({
+  refreshToken: z.string(),
+});
+
+// Request types
+interface RegisterRequest {
+  Body: {
+    email: string;
+    password: string;
     firstName: string;
     lastName: string;
-    agencyName?: string;
-    verificationStatus: string;
+    role: 'CLIENT' | 'REALTOR' | 'AGENCY' | 'ADMIN';
+    phone?: string;
   };
 }
 
-export async function authRoutes(
-  fastify: FastifyInstance,
-  options: FastifyPluginOptions
-) {
-  // Register
-  fastify.post<{
-    Body: z.infer<typeof registerSchema>;
-  }>('/register', async (request, reply) => {
-    try {
-      const data = registerSchema.parse(request.body);
-      
-      // Check if user already exists
-      const existingUser = await fastify.prisma.user.findFirst({
-        where: {
-          OR: [
-            { email: data.email },
-            ...(data.phone ? [{ phone: data.phone }] : []),
-          ],
+interface LoginRequest {
+  Body: {
+    email: string;
+    password: string;
+  };
+}
+
+interface RefreshRequest {
+  Body: {
+    refreshToken: string;
+  };
+}
+
+export async function authRoutes(fastify: FastifyInstance) {
+  const authService = new AuthService(fastify);
+
+  // POST /api/auth/register
+  fastify.post<RegisterRequest>('/register', {
+    schema: {
+      body: {
+        type: 'object',
+        required: ['email', 'password', 'firstName', 'lastName', 'role'],
+        properties: {
+          email: { type: 'string', format: 'email' },
+          password: { type: 'string', minLength: 8 },
+          firstName: { type: 'string', minLength: 2 },
+          lastName: { type: 'string', minLength: 2 },
+          role: { type: 'string', enum: ['CLIENT', 'REALTOR', 'AGENCY', 'ADMIN'] },
+          phone: { type: 'string' },
         },
-      });
+      },
+      response: {
+        201: {
+          type: 'object',
+          properties: {
+            message: { type: 'string' },
+            user: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                email: { type: 'string' },
+                firstName: { type: 'string' },
+                lastName: { type: 'string' },
+                role: { type: 'string' },
+              },
+            },
+            tokens: {
+              type: 'object',
+              properties: {
+                accessToken: { type: 'string' },
+                refreshToken: { type: 'string' },
+              },
+            },
+          },
+        },
+        400: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' },
+          },
+        },
+      },
+    },
+  }, async (request: FastifyRequest<RegisterRequest>, reply: FastifyReply) => {
+    try {
+      const validatedData = registerSchema.parse(request.body);
       
-      if (existingUser) {
+      const result = await authService.register(validatedData);
+      
+      return reply.status(201).send({
+        message: 'User registered successfully',
+        user: result.user,
+        tokens: result.tokens,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return reply.status(400).send({
+          error: 'Validation error',
+          message: error.errors[0].message,
+        });
+      }
+      
+      if (error instanceof Error && error.message.includes('already exists')) {
         return reply.status(400).send({
           error: 'User already exists',
-          message: 'Email or phone number is already registered',
+          message: 'Email is already registered',
         });
       }
       
-      // Hash password
-      const passwordHash = await bcrypt.hash(data.password, 12);
-      
-      // Create user
-      const user = await fastify.prisma.user.create({
-        data: {
-          email: data.email,
-          passwordHash,
-          phone: data.phone,
-          role: data.role,
-        },
+      fastify.log.error('Registration error:', error);
+      return reply.status(500).send({
+        error: 'Internal server error',
+        message: 'Failed to register user',
       });
-      
-      // Create realtor profile if needed
-      let realtorProfile = null;
-      if (data.role === 'REALTOR') {
-        realtorProfile = await fastify.prisma.realtorProfile.create({
-          data: {
-            userId: user.id,
-            firstName: data.firstName,
-            lastName: data.lastName,
-            agencyName: data.agencyName,
-          },
-        });
-      }
-      
-      // Generate JWT
-      const token = fastify.jwt.sign({
-        id: user.id,
-        email: user.email,
-        role: user.role,
-      });
-      
-      // Set HTTP-only cookie for security
-      reply.setCookie('token', token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
-      });
-      
-      return {
-        success: true,
-        user: {
-          id: user.id,
-          email: user.email,
-          role: user.role,
-          emailVerified: user.emailVerified,
-          phoneVerified: user.phoneVerified,
-          ...(realtorProfile && {
-            realtorProfile: {
-              firstName: realtorProfile.firstName,
-              lastName: realtorProfile.lastName,
-              agencyName: realtorProfile.agencyName,
-              verificationStatus: realtorProfile.verificationStatus,
-            },
-          }),
-        },
-        token,
-      };
-      
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return reply.status(400).send({
-          error: 'Validation error',
-          details: error.errors,
-        });
-      }
-      throw error;
     }
   });
-  
-  // Login
-  fastify.post<{
-    Body: z.infer<typeof loginSchema>;
-  }>('/login', async (request, reply) => {
-    try {
-      const { email, password, rememberMe } = loginSchema.parse(request.body);
-      
-      // Find user with realtor profile
-      const user = await fastify.prisma.user.findUnique({
-        where: { email },
-        include: {
-          realtorProfile: true,
+
+  // POST /api/auth/login
+  fastify.post<LoginRequest>('/login', {
+    schema: {
+      body: {
+        type: 'object',
+        required: ['email', 'password'],
+        properties: {
+          email: { type: 'string', format: 'email' },
+          password: { type: 'string' },
         },
-      });
-      
-      if (!user) {
-        return reply.status(401).send({
-          error: 'Invalid credentials',
-          message: 'Email or password is incorrect',
-        });
-      }
-      
-      // Check password
-      const isValidPassword = await bcrypt.compare(password, user.passwordHash);
-      if (!isValidPassword) {
-        return reply.status(401).send({
-          error: 'Invalid credentials',
-          message: 'Email or password is incorrect',
-        });
-      }
-      
-      // TODO: Add lastLoginAt field to schema if needed
-      // await fastify.prisma.user.update({
-      //   where: { id: user.id },
-      //   data: { lastLoginAt: new Date() },
-      // });
-      
-      // Generate JWT
-      const tokenPayload = {
-        id: user.id,
-        email: user.email,
-        role: user.role,
-      };
-      
-      const token = fastify.jwt.sign(tokenPayload, {
-        expiresIn: rememberMe ? '30d' : '15m',
-      });
-      
-      // Set cookie
-      reply.setCookie('token', token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: rememberMe ? 30 * 24 * 60 * 60 * 1000 : 15 * 60 * 1000,
-      });
-      
-      return {
-        success: true,
-        user: {
-          id: user.id,
-          email: user.email,
-          role: user.role,
-          emailVerified: user.emailVerified,
-          phoneVerified: user.phoneVerified,
-          // lastLoginAt: user.lastLoginAt,
-          ...(user.realtorProfile && {
-            realtorProfile: {
-              firstName: user.realtorProfile.firstName,
-              lastName: user.realtorProfile.lastName,
-              agencyName: user.realtorProfile.agencyName,
-              verificationStatus: user.realtorProfile.verificationStatus,
-              rating: user.realtorProfile.rating,
-              reviewsCount: user.realtorProfile.reviewsCount,
-            },
-          }),
-        },
-        token,
-      };
-      
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return reply.status(400).send({
-          error: 'Validation error',
-          details: error.errors,
-        });
-      }
-      throw error;
-    }
-  });
-  
-  // Logout
-  fastify.post('/logout', async (request, reply) => {
-    reply.clearCookie('token');
-    return { success: true, message: 'Logged out successfully' };
-  });
-  
-  // Get current user (protected route)
-  fastify.get('/me', {
-    preHandler: [fastify.authenticate],
-  }, async (request, reply) => {
-    const userId = (request.user as any).id;
-    
-    const user = await fastify.prisma.user.findUnique({
-      where: { id: userId },
-      include: {
-        realtorProfile: true,
       },
-    });
-    
-    if (!user) {
-      return reply.status(404).send({
-        error: 'User not found',
-      });
-    }
-    
-    return {
-      id: user.id,
-      email: user.email,
-      role: user.role,
-      emailVerified: user.emailVerified,
-      phoneVerified: user.phoneVerified,
-      createdAt: user.createdAt,
-      // lastLoginAt: user.lastLoginAt,
-      ...(user.realtorProfile && {
-        realtorProfile: {
-          firstName: user.realtorProfile.firstName,
-          lastName: user.realtorProfile.lastName,
-          agencyName: user.realtorProfile.agencyName,
-          verificationStatus: user.realtorProfile.verificationStatus,
-          rating: user.realtorProfile.rating,
-          reviewsCount: user.realtorProfile.reviewsCount,
-          listingsCount: user.realtorProfile.listingsCount,
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            message: { type: 'string' },
+            user: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                email: { type: 'string' },
+                firstName: { type: 'string' },
+                lastName: { type: 'string' },
+                role: { type: 'string' },
+              },
+            },
+            tokens: {
+              type: 'object',
+              properties: {
+                accessToken: { type: 'string' },
+                refreshToken: { type: 'string' },
+              },
+            },
+          },
         },
-      }),
-    };
-  });
-  
-  // Refresh token
-  fastify.post('/refresh', async (request, reply) => {
+        401: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' },
+          },
+        },
+      },
+    },
+  }, async (request: FastifyRequest<LoginRequest>, reply: FastifyReply) => {
     try {
-      const token = request.cookies.token;
+      const validatedData = loginSchema.parse(request.body);
       
-      if (!token) {
-        return reply.status(401).send({
-          error: 'No token provided',
+      const result = await authService.login(validatedData);
+      
+      return reply.send({
+        message: 'Login successful',
+        user: result.user,
+        tokens: result.tokens,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return reply.status(400).send({
+          error: 'Validation error',
+          message: error.errors[0].message,
         });
       }
       
-      const decoded = fastify.jwt.verify(token) as any;
+      if (error instanceof Error && error.message.includes('Invalid credentials')) {
+        return reply.status(401).send({
+          error: 'Invalid credentials',
+          message: 'Email or password is incorrect',
+        });
+      }
       
-      // Generate new token
-      const newToken = fastify.jwt.sign({
-        id: decoded.id,
-        email: decoded.email,
-        role: decoded.role,
-      });
-      
-      // Set new cookie
-      reply.setCookie('token', newToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 15 * 60 * 1000, // 15 minutes
-      });
-      
-      return {
-        success: true,
-        token: newToken,
-      };
-      
-    } catch (error) {
-      return reply.status(401).send({
-        error: 'Invalid token',
+      fastify.log.error('Login error:', error);
+      return reply.status(500).send({
+        error: 'Internal server error',
+        message: 'Failed to login',
       });
     }
   });
-}
 
-// Authentication middleware
-declare module 'fastify' {
-  interface FastifyInstance {
-    authenticate: any;
-  }
-}
-
-// Register auth middleware
-export async function registerAuthMiddleware(fastify: FastifyInstance) {
-  fastify.decorate('authenticate', async (request: any, reply: any) => {
+  // POST /api/auth/logout
+  fastify.post('/logout', {
+    preHandler: [authenticate],
+    schema: {
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            message: { type: 'string' },
+          },
+        },
+      },
+    },
+  }, async (request: FastifyRequest, reply: FastifyReply) => {
     try {
-      // Try to get token from header or cookie
-      let token = request.headers.authorization?.replace('Bearer ', '');
-      
-      if (!token) {
-        token = request.cookies.token;
-      }
-      
-      if (!token) {
+      const userId = request.user?.id;
+      if (!userId) {
         return reply.status(401).send({
           error: 'Unauthorized',
-          message: 'No token provided',
+          message: 'User not authenticated',
         });
       }
       
-      const decoded = fastify.jwt.verify(token);
-      request.user = decoded;
+      await authService.logout(userId);
       
+      return reply.send({
+        message: 'Logout successful',
+      });
     } catch (error) {
-      return reply.status(401).send({
-        error: 'Unauthorized',
-        message: 'Invalid token',
+      fastify.log.error('Logout error:', error);
+      return reply.status(500).send({
+        error: 'Internal server error',
+        message: 'Failed to logout',
+      });
+    }
+  });
+
+  // POST /api/auth/refresh
+  fastify.post<RefreshRequest>('/refresh', {
+    schema: {
+      body: {
+        type: 'object',
+        required: ['refreshToken'],
+        properties: {
+          refreshToken: { type: 'string' },
+        },
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            message: { type: 'string' },
+            tokens: {
+              type: 'object',
+              properties: {
+                accessToken: { type: 'string' },
+                refreshToken: { type: 'string' },
+              },
+            },
+          },
+        },
+        401: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' },
+          },
+        },
+      },
+    },
+  }, async (request: FastifyRequest<RefreshRequest>, reply: FastifyReply) => {
+    try {
+      const validatedData = refreshSchema.parse(request.body);
+      
+      const result = await authService.refreshToken(validatedData.refreshToken);
+      
+      return reply.send({
+        message: 'Token refreshed successfully',
+        tokens: result,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return reply.status(400).send({
+          error: 'Validation error',
+          message: error.errors[0].message,
+        });
+      }
+      
+      if (error instanceof Error && error.message.includes('Invalid token')) {
+        return reply.status(401).send({
+          error: 'Invalid refresh token',
+          message: 'Token is invalid or expired',
+        });
+      }
+      
+      fastify.log.error('Token refresh error:', error);
+      return reply.status(500).send({
+        error: 'Internal server error',
+        message: 'Failed to refresh token',
       });
     }
   });

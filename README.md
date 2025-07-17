@@ -10,11 +10,13 @@
 ```
 
 ### Корисні команди:
+📋 **Повний список команд** → [COMMANDS.md](./COMMANDS.md)
+
+**Швидкий старт:**
 ```bash
-./scripts/status.sh    # Статус системи
-./scripts/stop.sh      # Зупинити все
-./scripts/restart.sh   # Перезапустити
-./scripts/logs.sh      # Переглянути логи
+./scripts/dev.sh                      # Запуск всього проекту
+./scripts/status.sh                   # Статус системи
+cd backend && npm run check:schema    # Перевірка схеми БД
 ```
 
 ## 🎯 Що запускається
@@ -36,20 +38,25 @@
 ## 📚 Документація
 
 - **Основні інструкції**: [DEVELOPMENT.md](./DEVELOPMENT.md)
+- **Команди проекту**: [COMMANDS.md](./COMMANDS.md) - Повний довідник команд
 - **Детальна документація**: [instruction/](./instruction/)
-  - [main_instruction.md](./instruction/main_instruction.md) - Основні інструкції розробки
-  - [database_architecture.md](./instruction/database_architecture.md) - Архітектура бази даних
-  - [development_architecture.md](./instruction/development_architecture.md) - Архітектура розробки
-  - [integration_plan.md](./instruction/integration_plan.md) - План інтеграції
+  - [architecture/README.md](./instruction/architecture/README.md) — Опис архітектури проекту
+  - [architecture/data_to_improve/](./instruction/architecture/data_to_improve/) — Ідеї покращень для різних частин проекту
+  - [tasks/](./instruction/tasks/) — Списки задач за напрямками
+- **Історія чату**: [logs/_chat_history.md](./logs/_chat_history.md) - Лог всіх важливих розмов та рішень
+- **Скрипт логування**: `./scripts/log_tasks.sh` - Інтерактивний скрипт для додавання виконаних завдань
+- **Резервні копії**: автоматично зберігаються у _dump/ при видаленні файлів
 
 ## Технологічний стек
-- **Backend**: Node.js 20, Fastify, Prisma ORM, TypeScript, SQLite/PostgreSQL
+- **Backend**: Node.js 20, Fastify, Prisma ORM, TypeScript, SQLite (dev) / PostgreSQL (prod)
 - **Frontend**: Next.js 15, React, TypeScript, Tailwind CSS v4
 - **Authentication**: JWT + Refresh tokens
-- **Database**: Prisma ORM з міграціями
-- **Architecture**: Feature-Sliced Design (Frontend) + Layered Architecture (Backend)
-- **Deployment**: Docker + Docker Compose
-- **Documentation**: Markdown в папці instruction/
+- **Database**: Prisma ORM з міграціями, SQLite (dev), PostgreSQL (prod, Docker)
+- **Architecture**: Feature-Sliced Design (Frontend), Layered Architecture (Backend)
+- **DevOps**: Docker, Docker Compose, bash-скрипти
+- **Логування**: logs/ (історія чату, виконані задачі), інтерактивний скрипт log_tasks.sh
+- **Документація**: Markdown (instruction/), окремі файли для архітектури, задач, ідей покращень
+- **Резервні копії/видалення**: _dump/ (автоматичне збереження видалених файлів)
 
 ## Структура папок
 ```
@@ -59,6 +66,7 @@ rieltor-says/
   ├─ instruction/       # Документація та інструкції проекту
   ├─ scripts/           # Скрипти управління розробкою
   ├─ logs/              # Лог файли та історія чату
+  ├─ _dump/             # Резервні копії та видалені файли
   ├─ _tmp/              # Тимчасові файли
   └─ docker-compose.yml # Docker оркестрація
 ```
@@ -70,3 +78,8 @@ rieltor-says/
 4. Увійдіть з тестовими даними
 
 **Все готово! 🎉** 
+
+## Як відновити видалений файл
+1. Знайдіть файл у папці _dump/[дата]/
+2. Скопіюйте його назад у потрібну папку
+3. За потреби — зверніться до git-історії 

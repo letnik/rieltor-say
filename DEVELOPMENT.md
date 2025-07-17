@@ -165,33 +165,15 @@ rieltor-says/
 
 ## 🛠️ Команди розробки
 
-### Backend
-```bash
-cd backend
-npm run dev        # Запуск розробки
-npm run build      # Збірка продакшн
-npm run db:reset   # Пересоздать БД
-npm run db:seed    # Заповнити тестовими даними
-npm run db:studio  # Prisma Studio
-```
+📋 **Повний список команд** → [COMMANDS.md](./COMMANDS.md)
 
-### Frontend  
+**Основні команди для розробки:**
 ```bash
-cd frontend
-npm run dev        # Запуск розробки
-npm run build      # Збірка продакшн
-npm run start      # Запуск продакшн
-npm run lint       # Перевірка коду
-```
-
-### Корінь проекту
-```bash
-npm run dev              # Запуск backend + frontend
-npm run build            # Збірка всього проекту
-npm run install:all      # Встановити всі залежності
-npm run db:seed          # Заповнити БД
-npm run health           # Перевірка здоров'я сервісів
-npm run stop             # Зупинити всі процеси
+./scripts/dev.sh              # Запуск всього проекту
+./scripts/status.sh           # Статус сервісів
+cd backend && npm run dev     # Тільки backend
+cd frontend && npm run dev    # Тільки frontend
+./scripts/logs.sh             # Перегляд логів
 ```
 
 ---

@@ -1,169 +1,510 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "sqlite"
-  url      = "file:./dev.db"
+  url      = env("DATABASE_URL")
 }
 
+// ========================================
+// КОРИСТУВАЧІ ТА РОЛІ
+// ========================================
+
 model User {
-  id               String           @id @default(uuid())
-  email            String           @unique
-  phone            String?          @unique
-  passwordHash     String
-  role             String           @default("CLIENT")
-  emailVerifiedAt  DateTime?
-  phoneVerifiedAt  DateTime?
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
-  deletedAt        DateTime?
-  favorites        Favorite[]
-  listingContacts  ListingContact[]
-  listingViews     ListingView[]
-  listings         Listing[]
-  receivedMessages Message[]        @relation("ReceivedMessages")
-  sentMessages     Message[]        @relation("SentMessages")
-  realtorProfile   RealtorProfile?
-  reviewsReceived  Review[]         @relation("ReviewsReceived")
-  reviewsGiven     Review[]         @relation("ReviewsGiven")
+  id                Int       @id @default(autoincrement())
+  role              String
+  name              String
+  phone             String?
+  email             String?   @unique
+  passwordHash      String    @map("password_hash")
+  photo             String?
+  rating            Float?    @default(0)
+  agencyId          Int?      @map("agency_id")
+  socialLinks       String?   @map("social_links")
+  verified          Boolean   @default(false)
+  twoFactorEnabled  Boolean   @default(false) @map("two_factor_enabled")
+  twoFactorSecret   String?   @map("two_factor_secret")
+  lastLoginAt       DateTime? @map("last_login_at")
+  loginAttempts     Int       @default(0) @map("login_attempts")
+  lockedUntil       DateTime? @map("locked_until")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  agency            Agency?   @relation(fields: [agencyId], references: [id])
+  createdProperties Property[] @relation("CreatedBy")
+  updatedProperties Property[] @relation("UpdatedBy")
+  announcements     PropertyAnnouncement[]
+  favorites         Favorite[]
+  reviews          Review[]
+  userFilters      UserFilter[]
+  userSessions     UserSession[]
+  auditLogs        AuditLog[]
 
   @@map("users")
 }
 
-model RealtorProfile {
-  id                 String   @id @default(uuid())
-  userId             String   @unique
-  firstName          String
-  lastName           String
-  agencyName         String?
-  licenseNumber      String?
-  verificationStatus String   @default("PENDING")
-  rating             Float    @default(0)
-  reviewsCount       Int      @default(0)
-  experienceYears    Int      @default(0)
-  specializations    String
-  description        String?
-  website            String?
-  socialLinks        String?
-  verificationDocs   String?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
-  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+model Agency {
+  id          Int      @id @default(autoincrement())
+  name        String
+  logo        String?
+  phone       String?
+  email       String?
+  description String?
+  address     String?
+  rating      Float?   @default(0)
+  website     String?
+  verified    Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
 
-  @@map("realtor_profiles")
+  // Relations
+  users       User[]
+  announcements PropertyAnnouncement[]
+
+  @@map("agencies")
 }
 
-model Listing {
-  id                   String           @id @default(uuid())
-  realtorId            String
-  propertyType         String
-  dealType             String
-  status               String           @default("ACTIVE")
-  basicInfo            String
-  characteristics      String
-  location             String
-  priceInfo            String
-  description          String?
-  availabilitySchedule String
-  viewsCount           Int              @default(0)
-  contactsCount        Int              @default(0)
-  favoritesCount       Int              @default(0)
-  featuredUntil        DateTime?
-  createdAt            DateTime         @default(now())
-  updatedAt            DateTime         @updatedAt
-  deletedAt            DateTime?
-  favorites            Favorite[]
-  contacts             ListingContact[]
-  media                ListingMedia[]
-  views                ListingView[]
-  realtor              User             @relation(fields: [realtorId], references: [id], onDelete: Cascade)
-  reviews              Review[]
+model UserSession {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @map("user_id")
+  sessionToken String   @map("session_token")
+  ipAddress    String?  @map("ip_address")
+  userAgent    String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  expiresAt    DateTime @map("expires_at")
+  isActive     Boolean  @default(true) @map("is_active")
 
-  @@map("listings")
+  // Relations
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_sessions")
 }
 
-model ListingMedia {
-  id        String   @id @default(uuid())
-  listingId String
-  fileUrl   String
-  fileType  String
-  sortOrder Int      @default(0)
-  isMain    Boolean  @default(false)
-  altText   String?
-  metadata  String?
-  createdAt DateTime @default(now())
-  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+// ========================================
+// ВАЛЮТНА СИСТЕМА
+// ========================================
 
-  @@map("listing_media")
+model Currency {
+  id         Int      @id @default(autoincrement())
+  code       String   @unique
+  symbol     String
+  name       String
+  rateToUsd  Float    @default(1.0) @map("rate_to_usd")
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  properties Property[]
+  announcements PropertyAnnouncement[]
+  propertyHistory PropertyHistory[]
+  currencyRates CurrencyRate[]
+
+  @@map("currencies")
 }
+
+model CurrencyRate {
+  id         Int      @id @default(autoincrement())
+  currencyId Int      @map("currency_id")
+  rateToUsd  Float    @map("rate_to_usd")
+  date       DateTime
+  source     String?
+
+  // Relations
+  currency   Currency @relation(fields: [currencyId], references: [id], onDelete: Cascade)
+
+  @@map("currency_rates")
+}
+
+// ========================================
+// НЕРУХОМІСТЬ ТА ОГОЛОШЕННЯ
+// ========================================
+
+model Property {
+  id           Int      @id @default(autoincrement())
+  type         String
+  subtype      String?
+  status       String   @default("active")
+  address      String
+  district     String?
+  latitude     Float?
+  longitude    Float?
+  price        Float
+  currencyId   Int      @map("currency_id")
+  areaTotal    Float?   @map("area_total")
+  areaLiving   Float?   @map("area_living")
+  areaKitchen  Float?   @map("area_kitchen")
+  floor        Int?
+  totalFloors  Int?     @map("total_floors")
+  rooms        Int?
+  createdById  Int      @map("created_by")
+  updatedById  Int?     @map("updated_by")
+  isActive     Boolean  @default(true) @map("is_active")
+  isDeleted    Boolean  @default(false) @map("is_deleted")
+  mainPhotoId  Int?     @map("main_photo_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  currency     Currency @relation(fields: [currencyId], references: [id])
+  createdBy    User     @relation("CreatedBy", fields: [createdById], references: [id])
+  updatedBy    User?    @relation("UpdatedBy", fields: [updatedById], references: [id])
+  photos       PropertyPhoto[]
+  announcements PropertyAnnouncement[]
+  features     PropertyFeature?
+  amenities    PropertyAmenity[]
+  appliances   PropertyAppliance[]
+  nearby       PropertyNearby[]
+  views        PropertyView[]
+  history      PropertyHistory[]
+  tags         PropertyTag[]
+  favorites    Favorite[]
+  reviews      Review[]
+
+  @@map("properties")
+}
+
+model PropertyAnnouncement {
+  id              Int      @id @default(autoincrement())
+  propertyId      Int      @map("property_id")
+  agentId         Int?     @map("agent_id")
+  agencyId        Int?     @map("agency_id")
+  title           String
+  description     String?
+  price           Float
+  currencyId      Int      @map("currency_id")
+  status          String   @default("active")
+  showStart       DateTime? @map("show_start")
+  showEnd         DateTime? @map("show_end")
+  availableDays   String?  @map("available_days")
+  availableHours  String?  @map("available_hours")
+  mainPhotoId     Int?     @map("main_photo_id")
+  viewsCount      Int      @default(0) @map("views_count")
+  favoritesCount  Int      @default(0) @map("favorites_count")
+  commentsCount   Int      @default(0) @map("comments_count")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  deletedAt       DateTime? @map("deleted_at")
+
+  // Relations
+  property        Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  agent           User?    @relation(fields: [agentId], references: [id])
+  agency          Agency?  @relation(fields: [agencyId], references: [id])
+  currency        Currency @relation(fields: [currencyId], references: [id])
+
+  @@map("property_announcements")
+}
+
+model PropertyPhoto {
+  id         Int      @id @default(autoincrement())
+  propertyId Int      @map("property_id")
+  url        String
+  position   Int      @default(0)
+  isMain     Boolean  @default(false) @map("is_main")
+  fileSize   Int?     @map("file_size")
+  mimeType   String?  @map("mime_type")
+  width      Int?
+  height     Int?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  // Relations
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@map("property_photos")
+}
+
+model PropertyFeature {
+  id              Int      @id @default(autoincrement())
+  propertyId      Int      @unique @map("property_id")
+  condition       String?
+  furniture       String?
+  heating         String?
+  multimedia      String?
+  bathroom        String?
+  repairStatus    String?  @map("repair_status")
+  depositOptions  String?  @map("deposit_options")
+  security        String?
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  // Relations
+  property        Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@map("property_features")
+}
+
+model Amenity {
+  id          Int      @id @default(autoincrement())
+  category    String
+  name        String
+  icon        String?
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  // Relations
+  properties  PropertyAmenity[]
+
+  @@map("amenities")
+}
+
+model PropertyAmenity {
+  id         Int      @id @default(autoincrement())
+  propertyId Int      @map("property_id")
+  amenityId  Int      @map("amenity_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  // Relations
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  amenity    Amenity  @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@unique([propertyId, amenityId])
+  @@map("property_amenities")
+}
+
+model Appliance {
+  id          Int      @id @default(autoincrement())
+  category    String
+  name        String
+  icon        String?
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  // Relations
+  properties  PropertyAppliance[]
+
+  @@map("appliances")
+}
+
+model PropertyAppliance {
+  id          Int      @id @default(autoincrement())
+  propertyId  Int      @map("property_id")
+  applianceId Int      @map("appliance_id")
+  condition   String   @default("good")
+  notes       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  // Relations
+  property    Property   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  appliance   Appliance  @relation(fields: [applianceId], references: [id], onDelete: Cascade)
+
+  @@unique([propertyId, applianceId])
+  @@map("property_appliances")
+}
+
+model PropertyNearby {
+  id             Int      @id @default(autoincrement())
+  propertyId     Int      @map("property_id")
+  type           String
+  name           String
+  distanceMinutes Int?    @map("distance_minutes")
+  coordinates    String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  // Relations
+  property       Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@map("property_nearby")
+}
+
+model PropertyView {
+  id         Int      @id @default(autoincrement())
+  propertyId Int      @map("property_id")
+  viewedAt   DateTime @default(now()) @map("viewed_at")
+  ipAddress  String?  @map("ip_address")
+  userAgent  String?
+  userId     Int?     @map("user_id")
+  sessionId  String?  @map("session_id")
+
+  // Relations
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@map("property_views")
+}
+
+model PropertyHistory {
+  id         Int      @id @default(autoincrement())
+  propertyId Int      @map("property_id")
+  price      Float
+  currencyId Int      @map("currency_id")
+  changedAt  DateTime @default(now()) @map("changed_at")
+  changedBy  Int?     @map("changed_by")
+  reason     String?
+
+  // Relations
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  currency   Currency @relation(fields: [currencyId], references: [id])
+
+  @@map("property_history")
+}
+
+model Tag {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  category    String?
+  color       String?
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  // Relations
+  properties  PropertyTag[]
+
+  @@map("tags")
+}
+
+model PropertyTag {
+  id         Int      @id @default(autoincrement())
+  propertyId Int      @map("property_id")
+  tagId      Int      @map("tag_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  // Relations
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  tag        Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([propertyId, tagId])
+  @@map("property_tags")
+}
+
+// ========================================
+// ВЗАЄМОДІЯ КОРИСТУВАЧІВ
+// ========================================
 
 model Favorite {
-  id        String   @id @default(uuid())
-  userId    String
-  listingId String
-  createdAt DateTime @default(now())
-  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id         Int      @id @default(autoincrement())
+  userId     Int      @map("user_id")
+  propertyId Int      @map("property_id")
+  createdAt  DateTime @default(now()) @map("created_at")
 
-  @@unique([userId, listingId])
+  // Relations
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, propertyId])
   @@map("favorites")
 }
 
-model Message {
-  id          String    @id @default(uuid())
-  senderId    String
-  recipientId String
-  listingId   String?
-  content     String
-  messageType String    @default("text")
-  readAt      DateTime?
-  createdAt   DateTime  @default(now())
-  recipient   User      @relation("ReceivedMessages", fields: [recipientId], references: [id], onDelete: Cascade)
-  sender      User      @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
-
-  @@map("messages")
-}
-
-model ListingView {
-  id        String   @id @default(uuid())
-  listingId String
-  userId    String?
-  viewerIp  String
-  sessionId String?
-  viewedAt  DateTime @default(now())
-  user      User?    @relation(fields: [userId], references: [id])
-  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
-
-  @@map("listing_views")
-}
-
-model ListingContact {
-  id          String   @id @default(uuid())
-  listingId   String
-  userId      String?
-  contactType String
-  ipAddress   String?
-  createdAt   DateTime @default(now())
-  user        User?    @relation(fields: [userId], references: [id])
-  listing     Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
-
-  @@map("listing_contacts")
-}
-
 model Review {
-  id         String   @id @default(uuid())
-  listingId  String?
-  reviewerId String
-  revieweeId String
+  id         Int      @id @default(autoincrement())
+  userName   String   @map("user_name")
+  photo      String?
+  text       String
   rating     Int
-  comment    String?
-  reviewType String   @default("listing")
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  reviewee   User     @relation("ReviewsReceived", fields: [revieweeId], references: [id], onDelete: Cascade)
-  reviewer   User     @relation("ReviewsGiven", fields: [reviewerId], references: [id], onDelete: Cascade)
-  listing    Listing? @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  propertyId Int      @map("property_id")
+  userId     Int?     @map("user_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  // Relations
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  user       User?    @relation(fields: [userId], references: [id])
 
   @@map("reviews")
 }
+
+model UserFilter {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @map("user_id")
+  name       String
+  filterData String   @map("filter_data")
+  isDefault  Boolean  @default(false) @map("is_default")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_filters")
+}
+
+// ========================================
+// ДОВІДНИКИ
+// ========================================
+
+model PropertyCategory {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  // Relations
+  types       PropertyType[]
+
+  @@map("property_categories")
+}
+
+model PropertyType {
+  id          Int      @id @default(autoincrement())
+  name        String
+  categoryId  Int?     @map("category_id")
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  // Relations
+  category    PropertyCategory? @relation(fields: [categoryId], references: [id])
+
+  @@map("property_types")
+}
+
+model City {
+  id       Int      @id @default(autoincrement())
+  nameUk   String   @map("name_uk")
+  nameEn   String?  @map("name_en")
+  nameRu   String?  @map("name_ru")
+  countryId Int?    @map("country_id")
+  timezone String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  districts District[]
+
+  @@map("cities")
+}
+
+model District {
+  id         Int      @id @default(autoincrement())
+  nameUk     String   @map("name_uk")
+  nameEn     String?  @map("name_en")
+  nameRu     String?  @map("name_ru")
+  cityId     Int      @map("city_id")
+  coordinates String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  // Relations
+  city       City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@map("districts")
+}
+
+// ========================================
+// АУДИТ ТА ЛОГУВАННЯ
+// ========================================
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  tableName  String   @map("table_name")
+  recordId   Int?     @map("record_id")
+  action     String
+  oldValues  String?  @map("old_values")
+  newValues  String?  @map("new_values")
+  userId     Int?     @map("user_id")
+  ipAddress  String?  @map("ip_address")
+  userAgent  String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}
+
+model SystemLog {
+  id        Int      @id @default(autoincrement())
+  level     String
+  message   String
+  context   String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("system_logs")
+} 

@@ -223,7 +223,7 @@ validate_project() {
 start_backend() {
     echo -e "${GREEN}🔧 Запускаю Backend (порт $BACKEND_PORT)...${NC}"
     cd "$BACKEND_DIR"
-    npm run dev > "../$LOGS_DIR/backend.log" 2>&1 &
+    PORT=$BACKEND_PORT npm run dev > "../$LOGS_DIR/backend.log" 2>&1 &
     local pid=$!
     cd "$ROOT_DIR"
     echo $pid > "$LOGS_DIR/backend.pid"
