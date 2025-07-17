@@ -1,83 +1,76 @@
 import { PrismaClient } from '@prisma/client';
 import { faker } from '@faker-js/faker';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
+interface SeedConfig {
+  counts: {
+    users: number;
+    properties: number;
+    announcements: number;
+    agencies: number;
+    amenities: number;
+    appliances: number;
+  };
+  priceRanges: {
+    apartment: {
+      sale: { min: number; max: number; currencies: string[] };
+      rent: { min: number; max: number; currencies: string[] };
+    };
+    house: {
+      sale: { min: number; max: number; currencies: string[] };
+      rent: { min: number; max: number; currencies: string[] };
+    };
+    commercial: {
+      sale: { min: number; max: number; currencies: string[] };
+      rent: { min: number; max: number; currencies: string[] };
+    };
+  };
+  locations: {
+    districts: string[];
+    streets: string[];
+  };
+  features: {
+    includePhotos: boolean;
+    includeAmenities: boolean;
+    includeAppliances: boolean;
+    includeNearby: boolean;
+    includeFeatures: boolean;
+  };
+  currencies: Array<{
+    code: string;
+    symbol: string;
+    name: string;
+    rateToUsd: number;
+  }>;
+  propertyTypes: Array<{
+    type: string;
+    subtypes: string[];
+  }>;
+  amenities: Array<{
+    category: string;
+    name: string;
+    icon: string;
+  }>;
+  appliances: Array<{
+    name: string;
+    category: string;
+  }>;
+  announcementTitles: {
+    apartment: { sale: string[]; rent: string[] };
+    house: { sale: string[]; rent: string[] };
+    commercial: { sale: string[]; rent: string[] };
+  };
+  announcementDescriptions: {
+    apartment: { sale: string[]; rent: string[] };
+    house: { sale: string[]; rent: string[] };
+    commercial: { sale: string[]; rent: string[] };
+  };
+}
+
+const config: SeedConfig = JSON.parse(readFileSync(join(process.cwd(), 'seed.config.json'), 'utf8'));
 
 const prisma = new PrismaClient();
-
-// Lviv districts and addresses
-const LVIV_DISTRICTS = [
-  'Галицький район',
-  'Залізничний район', 
-  'Личаківський район',
-  'Сихівський район',
-  'Франківський район',
-  'Шевченківський район'
-];
-
-const LVIV_STREETS = [
-  'вул. Сихівська',
-  'вул. Личаківська', 
-  'вул. Франка',
-  'вул. Городоцька',
-  'вул. Саксаганського',
-  'вул. Коперника',
-  'вул. Левицького',
-  'вул. Винниченка',
-  'вул. Стефаника',
-  'вул. Шевченка',
-  'вул. Львівська',
-  'вул. Зелена',
-  'вул. Сонячна',
-  'вул. Лесі Українки',
-  'вул. Княгині Ольги',
-  'вул. Святого Юра',
-  'вул. Кривчицька',
-  'вул. Сихівська',
-  'вул. Наукова',
-  'вул. Університетська',
-  'вул. Дорошенка'
-];
-
-const PROPERTY_TYPES = [
-  { type: 'apartment', subtypes: ['studio', '1-room', '2-room', '3-room', '4-room', '5-room'] },
-  { type: 'house', subtypes: ['private', 'townhouse', 'cottage'] },
-  { type: 'commercial', subtypes: ['office', 'shop', 'warehouse', 'restaurant'] }
-];
-
-const CURRENCIES = [
-  { code: 'USD', symbol: '$', name: 'US Dollar', rateToUsd: 1.0 },
-  { code: 'EUR', symbol: '€', name: 'Euro', rateToUsd: 1.1 },
-  { code: 'UAH', symbol: '₴', name: 'Ukrainian Hryvnia', rateToUsd: 0.027 }
-];
-
-const AMENITIES = [
-  { category: 'transport', name: 'Метро', icon: '🚇' },
-  { category: 'transport', name: 'Автобусна зупинка', icon: '🚌' },
-  { category: 'transport', name: 'Тролейбусна зупинка', icon: '🚎' },
-  { category: 'education', name: 'Школа', icon: '🏫' },
-  { category: 'education', name: 'Дитсадок', icon: '🏫' },
-  { category: 'education', name: 'Університет', icon: '🎓' },
-  { category: 'shopping', name: 'Супермаркет', icon: '🛒' },
-  { category: 'shopping', name: 'Торговий центр', icon: '🏬' },
-  { category: 'healthcare', name: 'Лікарня', icon: '🏥' },
-  { category: 'healthcare', name: 'Поліклініка', icon: '🏥' },
-  { category: 'entertainment', name: 'Парк', icon: '🌳' },
-  { category: 'entertainment', name: 'Кінотеатр', icon: '🎬' },
-  { category: 'entertainment', name: 'Ресторан', icon: '🍽️' },
-  { category: 'entertainment', name: 'Кафе', icon: '☕' },
-  { category: 'sports', name: 'Спортзал', icon: '💪' },
-  { category: 'sports', name: 'Басейн', icon: '🏊' }
-];
-
-const APPLIANCES = [
-  { name: 'Холодильник', category: 'kitchen' },
-  { name: 'Пральна машина', category: 'laundry' },
-  { name: 'Посудомийна машина', category: 'kitchen' },
-  { name: 'Мікрохвильова піч', category: 'kitchen' },
-  { name: 'Кондиціонер', category: 'climate' },
-  { name: 'Телевізор', category: 'entertainment' },
-  { name: 'Wi-Fi', category: 'internet' },
-  { name: 'Опалення', category: 'climate' }
-];
 
 // Generate high-resolution photo URLs (1000-2000px width)
 function generatePhotoUrl(width: number, height: number, index: number): string {
@@ -103,17 +96,17 @@ function generateLvivCoordinates(): { latitude: number; longitude: number } {
 
 // Generate realistic property data
 function generatePropertyData(index: number) {
-  const propertyType = faker.helpers.arrayElement(PROPERTY_TYPES);
+  const propertyType = faker.helpers.arrayElement(config.propertyTypes);
   const subtype = faker.helpers.arrayElement(propertyType.subtypes);
-  const district = faker.helpers.arrayElement(LVIV_DISTRICTS);
-  const street = faker.helpers.arrayElement(LVIV_STREETS);
+  const district = faker.helpers.arrayElement(config.locations.districts);
+  const street = faker.helpers.arrayElement(config.locations.streets);
   const coordinates = generateLvivCoordinates();
   
-  const basePrice = propertyType.type === 'apartment' ? 
-    faker.number.int({ min: 30000, max: 200000 }) :
-    propertyType.type === 'house' ? 
-    faker.number.int({ min: 100000, max: 500000 }) :
-    faker.number.int({ min: 50000, max: 300000 });
+  const priceRange = config.priceRanges[propertyType.type as keyof typeof config.priceRanges].sale;
+  const basePrice = faker.number.int({ 
+    min: priceRange.min, 
+    max: priceRange.max 
+  });
   
   return {
     type: propertyType.type,
@@ -139,41 +132,25 @@ function generatePropertyData(index: number) {
   };
 }
 
-// Generate announcement data
-function generateAnnouncementData(propertyId: number, agentId: number, agencyId: number | null) {
-  const titles = [
-    'Сучасна квартира в центрі Львова',
-    'Затишна квартира з ремонтом',
-    'Новобудова в престижному районі',
-    'Квартира з видом на місто',
-    'Стильна квартира для молодої сім\'ї',
-    'Квартира біля парку',
-    'Квартира з підземним паркінгом',
-    'Світла квартира з балконом',
-    'Квартира з меблями',
-    'Елітна квартира в історичному центрі'
-  ];
+// Generate announcement data with proper type (sale/rent)
+function generateAnnouncementData(propertyId: number, agentId: number, agencyId: number | null, propertyType: string, currencies: any[]) {
+  const announcementType = faker.helpers.arrayElement(['sale', 'rent'] as const);
+  const priceRange = config.priceRanges[propertyType as keyof typeof config.priceRanges][announcementType];
+  const currencyCode = faker.helpers.arrayElement(priceRange.currencies);
+  const currency = currencies.find(c => c.code === currencyCode)!;
   
-  const descriptions = [
-    'Чудова квартира в самому серці Львова. Сучасний ремонт, зручне розташування, всі зручності поруч.',
-    'Затишна квартира з якісним ремонтом. Ідеально підходить для сім\'ї або для інвестицій.',
-    'Нова квартира в сучасному будинку. Відмінна інфраструктура, транспортна доступність.',
-    'Стильна квартира з видом на історичний центр. Унікальне розташування та атмосфера.',
-    'Світла квартира з балконом. Сучасне планування та якісні матеріали.',
-    'Квартира з підземним паркінгом. Безпека та комфорт для вашого автомобіля.',
-    'Затишна квартира біля парку. Свіже повітря та відпочинок поруч.',
-    'Елітна квартира в історичному будинку. Унікальна архітектура та атмосфера.',
-    'Сучасна квартира з меблями. Готовність до заселення.',
-    'Квартира для молодих. Сучасний дизайн та функціональність.'
-  ];
+  const titles = config.announcementTitles[propertyType as keyof typeof config.announcementTitles][announcementType];
+  const descriptions = config.announcementDescriptions[propertyType as keyof typeof config.announcementDescriptions][announcementType];
   
   return {
     propertyId,
     agentId,
     agencyId,
+    type: announcementType,
     title: faker.helpers.arrayElement(titles),
     description: faker.helpers.arrayElement(descriptions),
-    price: faker.number.int({ min: 25000, max: 250000 }),
+    price: faker.number.int({ min: priceRange.min, max: priceRange.max }),
+    currencyId: currency.id,
     status: faker.helpers.arrayElement(['active', 'pending', 'sold']),
     showStart: faker.date.recent({ days: 30 }),
     showEnd: faker.date.future({ years: 1 }),
@@ -187,6 +164,12 @@ function generateAnnouncementData(propertyId: number, agentId: number, agencyId:
 
 async function main() {
   console.log('🌱 Starting database seeding...');
+  console.log('📋 Configuration:', {
+    users: config.counts.users,
+    properties: config.counts.properties,
+    announcements: config.counts.announcements,
+    agencies: config.counts.agencies
+  });
 
   // Clear existing data
   console.log('🧹 Clearing existing data...');
@@ -203,6 +186,7 @@ async function main() {
     prisma.review.deleteMany(),
     prisma.propertyAnnouncement.deleteMany(),
     prisma.property.deleteMany(),
+    prisma.userSession.deleteMany(),
     prisma.user.deleteMany(),
     prisma.agency.deleteMany(),
     prisma.currency.deleteMany(),
@@ -215,354 +199,271 @@ async function main() {
     prisma.propertyType.deleteMany(),
     prisma.auditLog.deleteMany(),
     prisma.systemLog.deleteMany(),
-    prisma.userSession.deleteMany(),
-    prisma.userFilter.deleteMany(),
-    prisma.currencyRate.deleteMany()
   ]);
 
   // Create currencies
   console.log('💰 Creating currencies...');
-  const currencies = await Promise.all(
-    CURRENCIES.map(currency => 
+  const createdCurrencies = await Promise.all(
+    config.currencies.map(currency => 
       prisma.currency.create({ data: currency })
     )
   );
-  const usdCurrency = currencies.find(c => c.code === 'USD')!;
+  console.log(`✅ Created ${createdCurrencies.length} currencies`);
 
   // Create amenities
-  console.log('🏠 Creating amenities...');
-  const amenities = await Promise.all(
-    AMENITIES.map(amenity => 
+  console.log('🏢 Creating amenities...');
+  const createdAmenities = await Promise.all(
+    config.amenities.map(amenity => 
       prisma.amenity.create({ data: amenity })
     )
   );
+  console.log(`✅ Created ${createdAmenities.length} amenities`);
 
   // Create appliances
   console.log('🔧 Creating appliances...');
-  const appliances = await Promise.all(
-    APPLIANCES.map(appliance => 
+  const createdAppliances = await Promise.all(
+    config.appliances.map(appliance => 
       prisma.appliance.create({ data: appliance })
     )
   );
+  console.log(`✅ Created ${createdAppliances.length} appliances`);
 
   // Create agencies
   console.log('🏢 Creating agencies...');
-  const agencies = await Promise.all([
-    prisma.agency.create({
+  const agencies = [];
+  for (let i = 0; i < config.counts.agencies; i++) {
+    const agency = await prisma.agency.create({
       data: {
-        name: 'Львівська нерухомість',
-        logo: 'https://picsum.photos/200/200?random=1',
-        phone: '+380322123456',
-        email: 'info@lviv-realty.com',
-        description: 'Провідна агенція нерухомості у Львові',
-        address: 'вул. Саксаганського, 15, Львів',
-        rating: 4.8,
-        website: 'https://lviv-realty.com',
-        verified: true
-      }
-    }),
-    prisma.agency.create({
-      data: {
-        name: 'Еліт Брокер',
-        logo: 'https://picsum.photos/200/200?random=2',
-        phone: '+380322654321',
-        email: 'info@elit-broker.com',
-        description: 'Елітна нерухомість Львова',
-        address: 'вул. Франка, 25, Львів',
-        rating: 4.9,
-        website: 'https://elit-broker.com',
-        verified: true
-      }
-    }),
-    prisma.agency.create({
-      data: {
-        name: 'Сучасний дім',
-        logo: 'https://picsum.photos/200/200?random=3',
-        phone: '+380322789123',
-        email: 'info@modern-home.com',
-        description: 'Сучасна нерухомість для молодих',
-        address: 'вул. Городоцька, 8, Львів',
-        rating: 4.7,
-        website: 'https://modern-home.com',
-        verified: true
-      }
-    })
-  ]);
+        name: faker.company.name(),
+        logo: faker.image.url(),
+        phone: faker.phone.number(),
+        email: faker.internet.email(),
+        description: faker.lorem.paragraph(),
+        address: faker.location.streetAddress(),
+        rating: faker.number.float({ min: 3.0, max: 5.0, fractionDigits: 1 }),
+        website: faker.internet.url(),
+        verified: faker.datatype.boolean(),
+      },
+    });
+    agencies.push(agency);
+  }
+  console.log(`✅ Created ${agencies.length} agencies`);
 
-  // Create users (agents and regular users)
+  // Create users
   console.log('👥 Creating users...');
-  const users = await Promise.all([
-    // Agents
-    ...agencies.map((agency, index) => 
-      prisma.user.create({
-        data: {
-          role: 'agent',
-          name: faker.person.fullName(),
-          phone: faker.phone.number(),
-          email: faker.internet.email(),
-          passwordHash: '$2b$10$hashedpassword',
-          photo: `https://picsum.photos/200/200?random=${10 + index}`,
-          rating: faker.number.float({ min: 4.0, max: 5.0, fractionDigits: 1 }),
-          agencyId: agency.id,
-          socialLinks: JSON.stringify({
-            facebook: faker.internet.url(),
-            instagram: faker.internet.url()
-          }),
-          verified: true
-        }
-      })
-    ),
-    // Regular users
-    ...Array.from({ length: 20 }, () => 
-      prisma.user.create({
-        data: {
-          role: 'user',
-          name: faker.person.fullName(),
-          phone: faker.phone.number(),
-          email: faker.internet.email(),
-          passwordHash: '$2b$10$hashedpassword',
-          photo: faker.image.avatar(),
-          rating: faker.number.float({ min: 3.5, max: 5.0, fractionDigits: 1 }),
-          verified: faker.datatype.boolean()
-        }
-      })
-    )
-  ]);
-
-  const agents = users.slice(0, agencies.length);
-  const regularUsers = users.slice(agencies.length);
+  const users = [];
+  for (let i = 0; i < config.counts.users; i++) {
+    const user = await prisma.user.create({
+      data: {
+        role: faker.helpers.arrayElement(['CLIENT', 'REALTOR', 'AGENCY', 'ADMIN']),
+        name: faker.person.fullName(),
+        phone: faker.phone.number(),
+        email: faker.internet.email(),
+        passwordHash: '$2b$10$example.hash.for.testing',
+        photo: faker.image.avatar(),
+        rating: faker.number.float({ min: 0, max: 5, fractionDigits: 1 }),
+        agencyId: faker.helpers.arrayElement(agencies).id,
+        socialLinks: JSON.stringify({
+          facebook: faker.internet.url(),
+          instagram: faker.internet.url(),
+        }),
+        verified: faker.datatype.boolean(),
+        twoFactorEnabled: faker.datatype.boolean(),
+        lastLoginAt: faker.date.recent(),
+        loginAttempts: faker.number.int({ min: 0, max: 5 }),
+      },
+    });
+    users.push(user);
+  }
+  console.log(`✅ Created ${users.length} users`);
 
   // Create properties
-  console.log('🏘️ Creating properties...');
+  console.log('🏠 Creating properties...');
   const properties = [];
-  
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < config.counts.properties; i++) {
     const propertyData = generatePropertyData(i);
-    const createdBy = faker.helpers.arrayElement(agents);
-    
+    const createdBy = faker.helpers.arrayElement(users);
+    const updatedBy = faker.helpers.arrayElement(users);
+    const currency = faker.helpers.arrayElement(createdCurrencies);
+
     const property = await prisma.property.create({
       data: {
         ...propertyData,
-        currencyId: usdCurrency.id,
+        currencyId: currency.id,
         createdById: createdBy.id,
-        updatedById: createdBy.id
-      }
+        updatedById: updatedBy.id,
+      },
     });
-    
     properties.push(property);
-  }
 
-  // Create property photos (10+ per property, high resolution)
-  console.log('📸 Creating property photos...');
-  for (const property of properties) {
-    const photoCount = faker.number.int({ min: 10, max: 20 });
-    const photos = [];
-    
-    for (let i = 0; i < photoCount; i++) {
-      const width = faker.number.int({ min: 1000, max: 2000 });
-      const height = faker.number.int({ min: 800, max: 1500 });
-      
-      const photo = await prisma.propertyPhoto.create({
-        data: {
-          propertyId: property.id,
-          url: generatePhotoUrl(width, height, property.id * 100 + i),
-          position: i,
-          isMain: i === 0,
-          fileSize: faker.number.int({ min: 500000, max: 2000000 }),
-          mimeType: 'image/jpeg',
-          width,
-          height
-        }
-      });
-      
-      photos.push(photo);
-    }
-    
-    // Update property with main photo
-    if (photos.length > 0) {
-      await prisma.property.update({
-        where: { id: property.id },
-        data: { mainPhotoId: photos[0].id }
-      });
-    }
-  }
-
-  // Create property features
-  console.log('✨ Creating property features...');
-  for (const property of properties) {
-    await prisma.propertyFeature.create({
-      data: {
-        propertyId: property.id,
-        condition: faker.helpers.arrayElement(['excellent', 'good', 'average', 'needs_repair']),
-        furniture: faker.helpers.arrayElement(['furnished', 'partially_furnished', 'unfurnished']),
-        heating: faker.helpers.arrayElement(['central', 'individual', 'electric', 'gas']),
-        multimedia: faker.helpers.arrayElement(['cable_tv', 'internet', 'smart_home']),
-        bathroom: faker.helpers.arrayElement(['private', 'shared', 'ensuite']),
-        repairStatus: faker.helpers.arrayElement(['new', 'renovated', 'good_condition', 'needs_repair']),
-        depositOptions: faker.helpers.arrayElement(['1_month', '2_months', '3_months']),
-        security: faker.helpers.arrayElement(['concierge', 'security_system', 'cctv', 'none'])
+    // Add photos if enabled
+    if (config.features.includePhotos) {
+      const photoCount = faker.number.int({ min: 3, max: 10 });
+      for (let j = 0; j < photoCount; j++) {
+        await prisma.propertyPhoto.create({
+          data: {
+            propertyId: property.id,
+            url: generatePhotoUrl(
+              faker.number.int({ min: 1000, max: 2000 }),
+              faker.number.int({ min: 800, max: 1500 }),
+              i * 100 + j
+            ),
+            position: j,
+            isMain: j === 0,
+            fileSize: faker.number.int({ min: 100000, max: 5000000 }),
+            mimeType: 'image/jpeg',
+            width: faker.number.int({ min: 1000, max: 2000 }),
+            height: faker.number.int({ min: 800, max: 1500 }),
+          },
+        });
       }
-    });
-  }
+    }
 
-  // Create property amenities
-  console.log('🏪 Creating property amenities...');
-  for (const property of properties) {
-    const amenityCount = faker.number.int({ min: 3, max: 8 });
-    const selectedAmenities = faker.helpers.arrayElements(amenities, amenityCount);
-    
-    for (const amenity of selectedAmenities) {
-      await prisma.propertyAmenity.create({
+    // Add amenities if enabled
+    if (config.features.includeAmenities) {
+      const amenityCount = faker.number.int({ min: 2, max: 6 });
+      const selectedAmenities = faker.helpers.arrayElements(createdAmenities, amenityCount);
+      for (const amenity of selectedAmenities) {
+        await prisma.propertyAmenity.create({
+          data: {
+            propertyId: property.id,
+            amenityId: amenity.id,
+          },
+        });
+      }
+    }
+
+    // Add appliances if enabled
+    if (config.features.includeAppliances) {
+      const applianceCount = faker.number.int({ min: 2, max: 5 });
+      const selectedAppliances = faker.helpers.arrayElements(createdAppliances, applianceCount);
+      for (const appliance of selectedAppliances) {
+        await prisma.propertyAppliance.create({
+          data: {
+            propertyId: property.id,
+            applianceId: appliance.id,
+            condition: faker.helpers.arrayElement(['new', 'good', 'fair', 'needs_repair']),
+            notes: faker.lorem.sentence(),
+          },
+        });
+      }
+    }
+
+    // Add nearby places if enabled
+    if (config.features.includeNearby) {
+      const nearbyCount = faker.number.int({ min: 3, max: 8 });
+      for (let j = 0; j < nearbyCount; j++) {
+        await prisma.propertyNearby.create({
+          data: {
+            propertyId: property.id,
+            type: faker.helpers.arrayElement(['transport', 'education', 'shopping', 'healthcare', 'entertainment']),
+            name: faker.company.name(),
+            distanceMinutes: faker.number.int({ min: 5, max: 30 }),
+            coordinates: `${faker.location.latitude()},${faker.location.longitude()}`,
+          },
+        });
+      }
+    }
+
+    // Add features if enabled
+    if (config.features.includeFeatures) {
+      await prisma.propertyFeature.create({
         data: {
           propertyId: property.id,
-          amenityId: amenity.id
-        }
+          condition: faker.helpers.arrayElement(['excellent', 'good', 'fair', 'needs_repair']),
+          furniture: faker.helpers.arrayElement(['furnished', 'partially_furnished', 'unfurnished']),
+          heating: faker.helpers.arrayElement(['central', 'individual', 'floor', 'none']),
+          multimedia: faker.helpers.arrayElement(['cable', 'satellite', 'internet', 'none']),
+          bathroom: faker.helpers.arrayElement(['private', 'shared', 'separate']),
+          repairStatus: faker.helpers.arrayElement(['new', 'renovated', 'good', 'needs_repair']),
+          depositOptions: faker.helpers.arrayElement(['1_month', '2_months', '3_months', 'negotiable']),
+          security: faker.helpers.arrayElement(['concierge', 'security_system', 'gated', 'none']),
+        },
       });
     }
   }
+  console.log(`✅ Created ${properties.length} properties`);
 
-  // Create property appliances
-  console.log('🔌 Creating property appliances...');
-  for (const property of properties) {
-    const applianceCount = faker.number.int({ min: 2, max: 6 });
-    const selectedAppliances = faker.helpers.arrayElements(appliances, applianceCount);
-    
-    for (const appliance of selectedAppliances) {
-      await prisma.propertyAppliance.create({
-        data: {
-          propertyId: property.id,
-          applianceId: appliance.id,
-          condition: faker.helpers.arrayElement(['new', 'good', 'average', 'needs_repair']),
-          notes: faker.lorem.sentence()
-        }
-      });
-    }
-  }
-
-  // Create property announcements (100+ total)
-  console.log('📢 Creating property announcements...');
+  // Create announcements
+  console.log('📢 Creating announcements...');
   const announcements = [];
-  
-  // Create multiple announcements for some properties
-  for (const property of properties) {
-    const announcementCount = faker.number.int({ min: 1, max: 4 });
-    
-    for (let i = 0; i < announcementCount; i++) {
-      const agent = faker.helpers.arrayElement(agents);
-      const agency = faker.helpers.arrayElement([...agencies, null]);
-      
-      const announcement = await prisma.propertyAnnouncement.create({
-        data: {
-          ...generateAnnouncementData(property.id, agent.id, agency?.id || null),
-          currencyId: usdCurrency.id
-        }
-      });
-      
-      announcements.push(announcement);
-    }
-  }
-
-  // Create additional announcements to reach 100+
-  const additionalAnnouncements = 100 - announcements.length;
-  for (let i = 0; i < additionalAnnouncements; i++) {
+  for (let i = 0; i < config.counts.announcements; i++) {
     const property = faker.helpers.arrayElement(properties);
-    const agent = faker.helpers.arrayElement(agents);
-    const agency = faker.helpers.arrayElement([...agencies, null]);
-    
+    const agent = faker.helpers.arrayElement(users);
+    const agency = faker.helpers.arrayElement(agencies);
+    const announcementData = generateAnnouncementData(property.id, agent.id, agency.id, property.type, createdCurrencies);
+
     const announcement = await prisma.propertyAnnouncement.create({
-      data: {
-        ...generateAnnouncementData(property.id, agent.id, agency?.id || null),
-        currencyId: usdCurrency.id
-      }
+      data: announcementData,
     });
-    
     announcements.push(announcement);
   }
+  console.log(`✅ Created ${announcements.length} announcements`);
 
-  // Create favorites
-  console.log('❤️ Creating favorites...');
-  for (let i = 0; i < 50; i++) {
-    const user = faker.helpers.arrayElement(regularUsers);
-    const property = faker.helpers.arrayElement(properties);
-    
-    await prisma.favorite.create({
-      data: {
-        userId: user.id,
-        propertyId: property.id
-      }
-    });
-  }
-
-  // Create reviews
-  console.log('⭐ Creating reviews...');
-  for (let i = 0; i < 30; i++) {
-    const user = faker.helpers.arrayElement(regularUsers);
-    const property = faker.helpers.arrayElement(properties);
-    
-    await prisma.review.create({
-      data: {
-        userName: user.name,
-        photo: user.photo,
-        text: faker.lorem.paragraph(),
-        rating: faker.number.int({ min: 1, max: 5 }),
-        propertyId: property.id,
-        userId: user.id
-      }
-    });
-  }
-
-  // Create property views
-  console.log('👀 Creating property views...');
+  // Create some views, favorites, and reviews
+  console.log('👁️ Creating views, favorites, and reviews...');
   for (const property of properties) {
-    const viewCount = faker.number.int({ min: 10, max: 100 });
-    
+    // Add some views
+    const viewCount = faker.number.int({ min: 0, max: 50 });
     for (let i = 0; i < viewCount; i++) {
       await prisma.propertyView.create({
         data: {
           propertyId: property.id,
           ipAddress: faker.internet.ip(),
           userAgent: faker.internet.userAgent(),
-          viewedAt: faker.date.recent({ days: 30 })
-        }
+          viewedAt: faker.date.recent(),
+        },
       });
     }
-  }
 
-  // Create nearby places
-  console.log('📍 Creating nearby places...');
-  for (const property of properties) {
-    const nearbyCount = faker.number.int({ min: 2, max: 6 });
-    
-    for (let i = 0; i < nearbyCount; i++) {
-      await prisma.propertyNearby.create({
+    // Add some favorites (with unique constraint check)
+    const favoriteCount = faker.number.int({ min: 0, max: 10 });
+    const selectedUsers = faker.helpers.arrayElements(users, Math.min(favoriteCount, users.length));
+    for (const user of selectedUsers) {
+      try {
+        await prisma.favorite.create({
+          data: {
+            propertyId: property.id,
+            userId: user.id,
+          },
+        });
+      } catch (error) {
+        // Skip if favorite already exists (unique constraint)
+        continue;
+      }
+    }
+
+    // Add some reviews
+    const reviewCount = faker.number.int({ min: 0, max: 5 });
+    for (let i = 0; i < reviewCount; i++) {
+      const user = faker.helpers.arrayElement(users);
+      await prisma.review.create({
         data: {
           propertyId: property.id,
-          name: faker.company.name(),
-          type: faker.helpers.arrayElement(['restaurant', 'shop', 'school', 'hospital', 'park']),
-          distanceMinutes: faker.number.int({ min: 5, max: 30 }),
-          coordinates: `${faker.location.latitude()},${faker.location.longitude()}`
-        }
+          userId: user.id,
+          userName: user.name,
+          photo: user.photo,
+          text: faker.lorem.paragraph(),
+          rating: faker.number.int({ min: 1, max: 5 }),
+        },
       });
     }
   }
 
-  console.log('✅ Database seeding completed successfully!');
-  console.log(`📊 Created:`);
-  console.log(`   - ${currencies.length} currencies`);
-  console.log(`   - ${amenities.length} amenities`);
-  console.log(`   - ${appliances.length} appliances`);
-  console.log(`   - ${agencies.length} agencies`);
-  console.log(`   - ${users.length} users`);
-  console.log(`   - ${properties.length} properties`);
-  console.log(`   - ${announcements.length} announcements`);
-  console.log(`   - Multiple photos per property (10-20 each)`);
-  console.log(`   - Property features, amenities, and appliances`);
-  console.log(`   - Favorites, reviews, and views`);
+  console.log('🎉 Database seeding completed successfully!');
+  console.log('📊 Summary:');
+  console.log(`  - Users: ${users.length}`);
+  console.log(`  - Properties: ${properties.length}`);
+  console.log(`  - Announcements: ${announcements.length}`);
+  console.log(`  - Agencies: ${agencies.length}`);
+  console.log(`  - Currencies: ${createdCurrencies.length}`);
+  console.log(`  - Amenities: ${createdAmenities.length}`);
+  console.log(`  - Appliances: ${createdAppliances.length}`);
 }
 
 main()
   .catch((e) => {
-    console.error('❌ Error during seeding:', e);
+    console.error('❌ Seeding failed:', e);
     process.exit(1);
   })
   .finally(async () => {

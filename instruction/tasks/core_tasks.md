@@ -40,18 +40,18 @@
   - POST /api/auth/login - вхід в систему ✅
   - POST /api/auth/logout - вихід з системи ✅
   - POST /api/auth/refresh - оновлення токена ✅
-- [ ] **BE-010** Створити property routes (`/api/properties`)
-  - GET /api/properties - список об'єктів
-  - GET /api/properties/:id - деталі об'єкта
-  - POST /api/properties - створення об'єкта
-  - PUT /api/properties/:id - оновлення об'єкта
-  - DELETE /api/properties/:id - видалення об'єкта
-- [🚧] **BE-011** Створити announcement routes (`/api/announcements`) - В РОБОТІ
-  - GET /api/announcements - список оголошень
-  - GET /api/announcements/:id - деталі оголошення
-  - POST /api/announcements - створення оголошення
-  - PUT /api/announcements/:id - оновлення оголошення
-  - DELETE /api/announcements/:id - видалення оголошення
+- [x] **BE-010** Створити property routes (`/api/properties`) ✅ ЗАВЕРШЕНО
+  - GET /api/properties - список об'єктів ✅
+  - GET /api/properties/:id - деталі об'єкта ✅
+  - POST /api/properties - створення об'єкта ✅
+  - PUT /api/properties/:id - оновлення об'єкта ✅
+  - DELETE /api/properties/:id - видалення об'єкта ✅
+- [x] **BE-011** Створити announcement routes (`/api/announcements`) ✅ ЗАВЕРШЕНО
+  - GET /api/announcements - список оголошень ✅
+  - GET /api/announcements/:id - деталі оголошення ✅
+  - POST /api/announcements - створення оголошення ✅
+  - PUT /api/announcements/:id - оновлення оголошення ✅
+  - DELETE /api/announcements/:id - видалення оголошення ✅
 - [ ] **BE-012** Створити user routes (`/api/users`)
   - GET /api/users/profile - профіль користувача
   - PUT /api/users/profile - оновлення профілю
@@ -144,11 +144,11 @@
 
 ### MVP готовність:
 - **База даних:** 100% ✅
-- **Бекенд:** 17% 🟡
+- **Бекенд:** 40% 🟡
 - **Фронтенд:** 3% 🔴
 
 ### Критичні завдання:
-- **API routes:** 1/5 (20%) ← В ПРОЦЕСІ
+- **API routes:** 3/5 (60%) ← В ПРОЦЕСІ
 - **Фронтенд сторінки:** 0/5 (0%) ← КРИТИЧНО
 - **CRUD операції:** 0/8 (0%)
 - **Система ролей:** 0/8 (0%)

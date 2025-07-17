@@ -176,6 +176,7 @@ model PropertyAnnouncement {
   agencyId        Int?     @map("agency_id")
   title           String
   description     String?
+  type            String   @default("sale") // "sale" | "rent"
   price           Float
   currencyId      Int      @map("currency_id")
   status          String   @default("active")
