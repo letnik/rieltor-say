@@ -1,85 +1,238 @@
 # Rieltor Says
 
-Платформа для ріелторів: сучасна дошка оголошень з унікальними можливостями модерації, об'єднання об'єктів та вибору ріелтора.
+[![Node.js](https://img.shields.io/badge/Node.js-20-green.svg)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)](https://www.typescriptlang.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-15-black.svg)](https://nextjs.org/)
+[![Fastify](https://img.shields.io/badge/Fastify-4.0-orange.svg)](https://fastify.io/)
+[![Prisma](https://img.shields.io/badge/Prisma-ORM-purple.svg)](https://www.prisma.io/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-4.0-38B2AC.svg)](https://tailwindcss.com/)
 
-## 🚀 Швидкий старт
+> Платформа для ріелторів: сучасна дошка оголошень з унікальними можливостями модерації, об'єднання об'єктів та вибору ріелтора.
 
-### Запуск одною командою:
+## ✨ Features
+
+- 🏠 **Управління оголошеннями** - Створення, редагування, модерація
+- 🔍 **Розширений пошук** - Фільтри, геолокація, збереження запитів
+- 👥 **Система ролей** - Ріелтори, клієнти, адміністратори
+- 💬 **Внутрішні повідомлення** - Комунікація між користувачами
+- 📊 **Аналітика та звіти** - Статистика, метрики, експорт
+- 🔐 **Безпечна авторизація** - JWT + Refresh tokens
+- 📱 **Responsive дизайн** - Адаптивність для всіх пристроїв
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Node.js 20+
+- npm 8+
+- Git
+
+### Installation
 ```bash
+# Clone repository
+git clone https://github.com/your-username/rieltor-says.git
+cd rieltor-says
+
+# Install dependencies
+npm run install:all
+
+# Start development environment
 ./scripts/dev.sh
 ```
 
-### Корисні команди:
-📋 **Повний список команд** → [COMMANDS.md](./COMMANDS.md)
-
-**Швидкий старт:**
+### Development Commands
 ```bash
-./scripts/dev.sh                      # Запуск всього проекту
-./scripts/status.sh                   # Статус системи
-cd backend && npm run check:schema    # Перевірка схеми БД
+./scripts/dev.sh                      # Start all services
+./scripts/status.sh                   # Check system status
+./scripts/logs.sh                     # View logs
+./scripts/stop.sh                     # Stop all services
 ```
 
-## 🎯 Що запускається
+## 🎯 Services
 
-- **Backend**: http://localhost:8000 (Fastify + Prisma + TypeScript)
-- **Frontend**: http://localhost:3000 (Next.js 15 + TypeScript + Tailwind CSS v4)
-- **Database**: SQLite з тестовими даними
+| Service | URL | Technology |
+|---------|-----|------------|
+| **Frontend** | http://localhost:3000 | Next.js 15 + TypeScript + Tailwind CSS |
+| **Backend** | http://localhost:8000 | Fastify + Prisma + TypeScript |
+| **Database** | SQLite | Prisma ORM |
+| **Prisma Studio** | http://localhost:5555 | Database GUI |
 
-## 🎮 Тестові дані
+## 🎮 Test Data
 
-**Ріелтор:**
-- Email: `realtor@test.com`
-- Password: `password123`
+### Default Users
+| Role | Email | Password |
+|------|-------|----------|
+| **Realtor** | `realtor@test.com` | `password123` |
+| **Client** | `client@test.com` | `password123` |
 
-**Клієнт:**
-- Email: `client@test.com`  
-- Password: `password123`
+## 🏗️ Architecture
 
-## 📚 Документація
+### Frontend (Feature-Sliced Design)
+```
+frontend/src/
+├── app/                 # Next.js App Router
+├── shared/              # Shared utilities, types, UI components
+├── entities/            # Business entities (User, Property, etc.)
+├── features/            # Business features (auth, search, etc.)
+├── widgets/             # Complex UI blocks
+└── styles/              # Global styles
+```
 
-- **Основні інструкції**: [DEVELOPMENT.md](./DEVELOPMENT.md)
-- **Команди проекту**: [COMMANDS.md](./COMMANDS.md) - Повний довідник команд
-- **Детальна документація**: [instruction/](./instruction/)
-  - [architecture/README.md](./instruction/architecture/README.md) — Опис архітектури проекту
-  - [architecture/data_to_improve/](./instruction/architecture/data_to_improve/) — Ідеї покращень для різних частин проекту
-  - [tasks/](./instruction/tasks/) — Списки задач за напрямками
-- **Історія чату**: [logs/_chat_history.md](./logs/_chat_history.md) - Лог всіх важливих розмов та рішень
-- **Скрипт логування**: `./scripts/log_tasks.sh` - Інтерактивний скрипт для додавання виконаних завдань
-- **Резервні копії**: автоматично зберігаються у _dump/ при видаленні файлів
+### Backend (Layered Architecture)
+```
+backend/src/
+├── routes/              # API endpoints
+├── services/            # Business logic
+├── middleware/          # Custom middleware
+├── utils/               # Utilities (logger, validators)
+├── types/               # TypeScript types
+└── prisma/              # Database schema & migrations
+```
 
-## Технологічний стек
-- **Backend**: Node.js 20, Fastify, Prisma ORM, TypeScript, SQLite (dev) / PostgreSQL (prod)
-- **Frontend**: Next.js 15, React, TypeScript, Tailwind CSS v4
+## 🧪 Testing
+
+### Test Structure
+- **Frontend unit/integration tests**: `frontend/src/Component.test.tsx`
+- **Backend unit/integration tests**: `backend/src/services/Service.test.ts`
+- **API/manual tests**: `backend/tests/`
+- **Experimental tests**: `_sandbox/tests/`
+
+### Running Tests
+```bash
+# Frontend tests
+cd frontend && npm test
+
+# Backend tests
+cd backend && npm test
+
+# All tests
+npm test
+```
+
+📖 **Детальна документація**: [TESTING.md](./TESTING.md)
+
+## 📝 Logging
+
+### Log Structure
+- **Backend logs**: `backend/logs/` (errors.log, access.log, system.log, etc.)
+- **Frontend logs**: `frontend/logs/` (ui.log, errors.log, etc.)
+- **General logs**: `logs/` (chat history, changelog)
+
+### Log Levels
+- `ERROR` - Critical errors and failures
+- `WARN` - Warning messages
+- `INFO` - General information
+- `DEBUG` - Debug information (development only)
+
+## 📚 Documentation
+
+### Core Documentation
+- **[DEVELOPMENT.md](./DEVELOPMENT.md)** - Development guidelines
+- **[COMMANDS.md](./COMMANDS.md)** - Complete command reference
+- **[instruction/](./instruction/)** - Project documentation
+
+### Architecture & Tasks
+- **[Architecture](./instruction/architecture/)** - System architecture
+- **[Tasks](./instruction/tasks/)** - Task management
+- **[Sprints](./instruction/tasks/sprints/)** - Sprint planning
+
+## 🛠️ Tech Stack
+
+### Frontend
+- **Framework**: Next.js 15 (App Router)
+- **Language**: TypeScript 5.0
+- **Styling**: Tailwind CSS v4
+- **State Management**: React Context API
+- **Testing**: Jest + React Testing Library
+
+### Backend
+- **Runtime**: Node.js 20
+- **Framework**: Fastify 4.0
+- **Language**: TypeScript 5.0
+- **Database**: Prisma ORM
 - **Authentication**: JWT + Refresh tokens
-- **Database**: Prisma ORM з міграціями, SQLite (dev), PostgreSQL (prod, Docker)
-- **Architecture**: Feature-Sliced Design (Frontend), Layered Architecture (Backend)
-- **DevOps**: Docker, Docker Compose, bash-скрипти
-- **Логування**: logs/ (історія чату, виконані задачі), інтерактивний скрипт log_tasks.sh
-- **Документація**: Markdown (instruction/), окремі файли для архітектури, задач, ідей покращень
-- **Резервні копії/видалення**: _dump/ (автоматичне збереження видалених файлів)
 
-## Структура папок
+### DevOps
+- **Containerization**: Docker + Docker Compose
+- **Scripts**: Bash scripts for automation
+- **Logging**: Structured logging with rotation
+- **Backup**: Automatic backup system
+
+## 📁 Project Structure
+
 ```
 rieltor-says/
-  ├─ backend/           # Fastify API сервер + Prisma ORM
-  ├─ frontend/          # Next.js 15 Web клієнт  
-  ├─ instruction/       # Документація та інструкції проекту
-  ├─ scripts/           # Скрипти управління розробкою
-  ├─ logs/              # Лог файли та історія чату
-  ├─ _dump/             # Резервні копії та видалені файли
-  ├─ _tmp/              # Тимчасові файли
-  └─ docker-compose.yml # Docker оркестрація
+├── backend/                 # Fastify API server
+│   ├── src/
+│   │   ├── routes/         # API endpoints
+│   │   ├── services/       # Business logic
+│   │   ├── utils/          # Utilities (logger, etc.)
+│   │   └── prisma/         # Database schema
+│   └── logs/               # Backend logs
+├── frontend/               # Next.js web client
+│   ├── src/
+│   │   ├── app/           # App Router pages
+│   │   ├── shared/        # Shared utilities
+│   │   ├── entities/      # Business entities
+│   │   ├── features/      # Business features
+│   │   └── widgets/       # UI widgets
+│   └── logs/              # Frontend logs
+├── instruction/            # Project documentation
+├── scripts/               # Management scripts
+├── logs/                  # General logs
+├── _dump/                 # Backup files
+├── _sandbox/              # Experimental code
+└── docker-compose.yml     # Docker orchestration
 ```
 
-## Як запустити проект
-1. Клонуйте репозиторій
-2. Запустіть: `./scripts/dev.sh`
-3. Відкрийте: http://localhost:3000
-4. Увійдіть з тестовими даними
+## 🔧 Development
 
-**Все готово! 🎉** 
+### Environment Setup
+```bash
+# Development
+NODE_ENV=development
+DATABASE_URL="file:./dev.db"
 
-## Як відновити видалений файл
-1. Знайдіть файл у папці _dump/[дата]/
-2. Скопіюйте його назад у потрібну папку
-3. За потреби — зверніться до git-історії 
+# Production
+NODE_ENV=production
+DATABASE_URL="postgresql://..."
+```
+
+### Database Management
+```bash
+# Reset database
+npm run db:reset
+
+# Open Prisma Studio
+npm run db:studio
+
+# Run migrations
+cd backend && npx prisma migrate dev
+```
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+### Code Style
+- **Frontend**: ESLint + Prettier
+- **Backend**: ESLint + Prettier
+- **TypeScript**: Strict mode enabled
+- **Commits**: Conventional Commits
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🆘 Support
+
+- **Documentation**: [instruction/](./instruction/)
+- **Issues**: [GitHub Issues](https://github.com/your-username/rieltor-says/issues)
+- **Chat History**: [logs/_chat_history.md](./logs/_chat_history.md)
+
+---
+
+**Made with ❤️ for Ukrainian real estate market** 
