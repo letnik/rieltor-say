@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BaseComponentProps } from '../types';
+import { logFrontend } from '../logger';
 
 interface LoadingSpinnerProps extends BaseComponentProps {
   size?: 'sm' | 'md' | 'lg';
@@ -11,6 +12,13 @@ const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   color = 'primary',
   className = '',
 }) => {
+  useEffect(() => {
+    logFrontend('info', 'ui', 'LoadingSpinner mounted');
+    return () => {
+      logFrontend('info', 'ui', 'LoadingSpinner unmounted');
+    };
+  }, []);
+
   const sizeClasses = {
     sm: 'h-4 w-4',
     md: 'h-8 w-8',

@@ -34,18 +34,19 @@ export default function Step1BasicInfo({ data, onUpdate, onNext }: Step1Props) {
     onUpdate({ [field]: value });
     // Видаляємо помилку при зміні поля
     if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: '' }));
+      setErrors((prev) => ({ ...prev, [field]: '' }));
     }
   };
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
 
-    if (!data.type) newErrors.type = 'Виберіть тип об\'єкта';
+    if (!data.type) newErrors.type = "Виберіть тип об'єкта";
     if (!data.rooms || data.rooms < 1) newErrors.rooms = 'Вкажіть кількість кімнат';
     if (!data.totalArea || data.totalArea < 1) newErrors.totalArea = 'Вкажіть загальну площу';
     if (!data.floor || data.floor < 1) newErrors.floor = 'Вкажіть поверх';
-    if (!data.totalFloors || data.totalFloors < data.floor!) newErrors.totalFloors = 'Загальна кількість поверхів має бути більшою за поверх';
+    if (!data.totalFloors || data.totalFloors < data.floor!)
+      newErrors.totalFloors = 'Загальна кількість поверхів має бути більшою за поверх';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -60,21 +61,15 @@ export default function Step1BasicInfo({ data, onUpdate, onNext }: Step1Props) {
   return (
     <div className="max-w-2xl mx-auto">
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
-          Базова інформація
-        </h2>
-        <p className="text-gray-600">
-          Виберіть тип нерухомості та вкажіть основні характеристики
-        </p>
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">Базова інформація</h2>
+        <p className="text-gray-600">Виберіть тип нерухомості та вкажіть основні характеристики</p>
       </div>
 
       <div className="space-y-8">
         {/* Категорія оренди */}
         {data.category === 'rent' && (
           <div>
-            <label className="block text-lg font-semibold text-gray-900 mb-4">
-              Тип оренди
-            </label>
+            <label className="block text-lg font-semibold text-gray-900 mb-4">Тип оренди</label>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {RENT_TYPES.map((rentType) => (
                 <div
@@ -98,9 +93,7 @@ export default function Step1BasicInfo({ data, onUpdate, onNext }: Step1Props) {
 
         {/* Тип об'єкта */}
         <div>
-          <label className="block text-lg font-semibold text-gray-900 mb-4">
-            Тип об'єкта *
-          </label>
+          <label className="block text-lg font-semibold text-gray-900 mb-4">Тип об'єкта *</label>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {PROPERTY_TYPES.map((propertyType) => (
               <div
@@ -128,9 +121,7 @@ export default function Step1BasicInfo({ data, onUpdate, onNext }: Step1Props) {
 
         {/* Тип будівлі */}
         <div>
-          <label className="block text-lg font-semibold text-gray-900 mb-4">
-            Тип будівлі
-          </label>
+          <label className="block text-lg font-semibold text-gray-900 mb-4">Тип будівлі</label>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {BUILDING_TYPES.map((buildingType) => (
               <div
@@ -142,9 +133,7 @@ export default function Step1BasicInfo({ data, onUpdate, onNext }: Step1Props) {
                 }`}
                 onClick={() => updateField('buildingType', buildingType.value)}
               >
-                <div className="text-center font-medium text-gray-900">
-                  {buildingType.label}
-                </div>
+                <div className="text-center font-medium text-gray-900">{buildingType.label}</div>
               </div>
             ))}
           </div>
@@ -169,9 +158,7 @@ export default function Step1BasicInfo({ data, onUpdate, onNext }: Step1Props) {
           </div>
 
           <div>
-            <label className="block text-lg font-semibold text-gray-900 mb-4">
-              Поверх *
-            </label>
+            <label className="block text-lg font-semibold text-gray-900 mb-4">Поверх *</label>
             <div className="grid grid-cols-2 gap-4">
               <input
                 type="number"
@@ -193,7 +180,9 @@ export default function Step1BasicInfo({ data, onUpdate, onNext }: Step1Props) {
               />
             </div>
             {errors.floor && <p className="text-red-500 text-sm mt-2">{errors.floor}</p>}
-            {errors.totalFloors && <p className="text-red-500 text-sm mt-2">{errors.totalFloors}</p>}
+            {errors.totalFloors && (
+              <p className="text-red-500 text-sm mt-2">{errors.totalFloors}</p>
+            )}
           </div>
         </div>
 
@@ -258,4 +247,4 @@ export default function Step1BasicInfo({ data, onUpdate, onNext }: Step1Props) {
       </div>
     </div>
   );
-} 
+}

@@ -89,8 +89,8 @@ export const Dropdown: React.FC<DropdownProps> = ({
           disabled
             ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200'
             : isFocused || isOpen
-            ? 'border-brand-500 ring-2 ring-brand-500 ring-opacity-20'
-            : 'border-gray-300 hover:border-gray-400'
+              ? 'border-brand-500 ring-2 ring-brand-500 ring-opacity-20'
+              : 'border-gray-300 hover:border-gray-400'
         }`}
       >
         <div className="flex items-center justify-between">
@@ -122,14 +122,14 @@ export const Dropdown: React.FC<DropdownProps> = ({
                 option.disabled
                   ? 'text-gray-400 cursor-not-allowed'
                   : value === option.value
-                  ? 'bg-brand-50 text-brand-600 font-medium'
-                  : 'text-gray-900 hover:bg-gray-50'
+                    ? 'bg-brand-50 text-brand-600 font-medium'
+                    : 'text-gray-900 hover:bg-gray-50'
               } ${
                 options.indexOf(option) === 0
                   ? 'rounded-t-xl'
                   : options.indexOf(option) === options.length - 1
-                  ? 'rounded-b-xl'
-                  : ''
+                    ? 'rounded-b-xl'
+                    : ''
               }`}
             >
               {option.label}

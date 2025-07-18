@@ -100,15 +100,19 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
   const updateField = (field: keyof AddListingData, value: any) => {
     onUpdate({ [field]: value });
     if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: '' }));
+      setErrors((prev) => ({ ...prev, [field]: '' }));
     }
   };
 
-  const updateArrayField = (field: 'utilities' | 'appliances' | 'furniture', itemId: string, checked: boolean) => {
+  const updateArrayField = (
+    field: 'utilities' | 'appliances' | 'furniture',
+    itemId: string,
+    checked: boolean,
+  ) => {
     const currentArray = (data[field] as string[]) || [];
-    const newArray = checked 
+    const newArray = checked
       ? [...currentArray, itemId]
-      : currentArray.filter(id => id !== itemId);
+      : currentArray.filter((id) => id !== itemId);
     updateField(field, newArray);
   };
 
@@ -116,7 +120,7 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
     const newErrors: Record<string, string> = {};
 
     if (!data.heating) newErrors.heating = 'Виберіть тип опалення';
-    if (!data.condition) newErrors.condition = 'Виберіть стан об\'єкта';
+    if (!data.condition) newErrors.condition = "Виберіть стан об'єкта";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -131,21 +135,15 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
   return (
     <div className="max-w-3xl mx-auto">
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
-          Детальні характеристики
-        </h2>
-        <p className="text-gray-600">
-          Вкажіть додаткові характеристики вашого об'єкта
-        </p>
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">Детальні характеристики</h2>
+        <p className="text-gray-600">Вкажіть додаткові характеристики вашого об'єкта</p>
       </div>
 
       <div className="space-y-8">
         {/* Матеріали та будівля */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-lg font-semibold text-gray-900 mb-4">
-              Матеріал стін
-            </label>
+            <label className="block text-lg font-semibold text-gray-900 mb-4">Матеріал стін</label>
             <select
               value={data.wallMaterial || ''}
               onChange={(e) => updateField('wallMaterial', e.target.value)}
@@ -170,7 +168,9 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
               max="6"
               step="0.1"
               value={data.ceilingHeight || ''}
-              onChange={(e) => updateField('ceilingHeight', parseFloat(e.target.value) || undefined)}
+              onChange={(e) =>
+                updateField('ceilingHeight', parseFloat(e.target.value) || undefined)
+              }
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
               placeholder="Наприклад: 2.7"
             />
@@ -179,9 +179,7 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
 
         {/* Опалення */}
         <div>
-          <label className="block text-lg font-semibold text-gray-900 mb-4">
-            Тип опалення *
-          </label>
+          <label className="block text-lg font-semibold text-gray-900 mb-4">Тип опалення *</label>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {HEATING_TYPES.map((heating) => (
               <div
@@ -193,9 +191,7 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
                 }`}
                 onClick={() => updateField('heating', heating.value)}
               >
-                <div className="text-center font-medium text-gray-900">
-                  {heating.label}
-                </div>
+                <div className="text-center font-medium text-gray-900">{heating.label}</div>
               </div>
             ))}
           </div>
@@ -204,9 +200,7 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
 
         {/* Балкон/Лоджія */}
         <div>
-          <label className="block text-lg font-semibold text-gray-900 mb-4">
-            Балкон/Лоджія
-          </label>
+          <label className="block text-lg font-semibold text-gray-900 mb-4">Балкон/Лоджія</label>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {BALCONY_TYPES.map((balcony) => (
               <div
@@ -222,9 +216,7 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
                   updateField('hasLoggia', balcony.value === 'loggia');
                 }}
               >
-                <div className="text-center font-medium text-gray-900">
-                  {balcony.label}
-                </div>
+                <div className="text-center font-medium text-gray-900">{balcony.label}</div>
               </div>
             ))}
           </div>
@@ -232,9 +224,7 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
 
         {/* Стан та ремонт */}
         <div>
-          <label className="block text-lg font-semibold text-gray-900 mb-4">
-            Стан об'єкта *
-          </label>
+          <label className="block text-lg font-semibold text-gray-900 mb-4">Стан об'єкта *</label>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {CONDITIONS.map((condition) => (
               <div
@@ -246,9 +236,7 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
                 }`}
                 onClick={() => updateField('condition', condition.value)}
               >
-                <div className="text-center font-medium text-gray-900">
-                  {condition.label}
-                </div>
+                <div className="text-center font-medium text-gray-900">{condition.label}</div>
               </div>
             ))}
           </div>
@@ -258,9 +246,7 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
         {/* Санвузол та паркування */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-lg font-semibold text-gray-900 mb-4">
-              Тип санвузла
-            </label>
+            <label className="block text-lg font-semibold text-gray-900 mb-4">Тип санвузла</label>
             <select
               value={data.bathroomType || ''}
               onChange={(e) => updateField('bathroomType', e.target.value)}
@@ -276,14 +262,15 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
           </div>
 
           <div>
-            <label className="block text-lg font-semibold text-gray-900 mb-4">
-              Паркування
-            </label>
+            <label className="block text-lg font-semibold text-gray-900 mb-4">Паркування</label>
             <select
               value={data.parkingType || 'none'}
               onChange={(e) => {
                 updateField('parkingType', e.target.value as ParkingType);
-                updateField('hasGarage', e.target.value === 'underground' || e.target.value === 'ground');
+                updateField(
+                  'hasGarage',
+                  e.target.value === 'underground' || e.target.value === 'ground',
+                );
               }}
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
             >
@@ -298,9 +285,7 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
 
         {/* Зручності */}
         <div>
-          <label className="block text-lg font-semibold text-gray-900 mb-4">
-            Зручності
-          </label>
+          <label className="block text-lg font-semibold text-gray-900 mb-4">Зручності</label>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {AMENITIES.map((amenity) => (
               <label
@@ -309,8 +294,10 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
               >
                 <input
                   type="checkbox"
-                  checked={data[amenity.id as keyof AddListingData] as boolean || false}
-                  onChange={(e) => updateField(amenity.id as keyof AddListingData, e.target.checked)}
+                  checked={(data[amenity.id as keyof AddListingData] as boolean) || false}
+                  onChange={(e) =>
+                    updateField(amenity.id as keyof AddListingData, e.target.checked)
+                  }
                   className="w-4 h-4 text-brand-500 bg-gray-100 border-gray-300 rounded focus:ring-brand-500 focus:ring-2"
                 />
                 <span className="ml-3 text-gray-900">{amenity.label}</span>
@@ -321,9 +308,7 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
 
         {/* Комунікації */}
         <div>
-          <label className="block text-lg font-semibold text-gray-900 mb-4">
-            Комунікації
-          </label>
+          <label className="block text-lg font-semibold text-gray-900 mb-4">Комунікації</label>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {UTILITIES.map((utility) => (
               <label
@@ -344,9 +329,7 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
 
         {/* Побутова техніка */}
         <div>
-          <label className="block text-lg font-semibold text-gray-900 mb-4">
-            Побутова техніка
-          </label>
+          <label className="block text-lg font-semibold text-gray-900 mb-4">Побутова техніка</label>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {APPLIANCES.map((appliance) => (
               <label
@@ -367,9 +350,7 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
 
         {/* Меблі */}
         <div>
-          <label className="block text-lg font-semibold text-gray-900 mb-4">
-            Меблі
-          </label>
+          <label className="block text-lg font-semibold text-gray-900 mb-4">Меблі</label>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {FURNITURE.map((item) => (
               <label
@@ -406,4 +387,4 @@ export default function Step2Characteristics({ data, onUpdate, onNext, onPrev }:
       </div>
     </div>
   );
-} 
+}

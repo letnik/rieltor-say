@@ -10,7 +10,7 @@ export default function TestAuthPage() {
   return (
     <div className="p-8">
       <h1 className="text-2xl font-bold mb-8">Тест Auth Modal</h1>
-      
+
       <div className="space-y-4">
         <button
           onClick={() => {
@@ -21,7 +21,7 @@ export default function TestAuthPage() {
         >
           Відкрити Login Modal
         </button>
-        
+
         <button
           onClick={() => {
             setMode('register');
@@ -33,11 +33,7 @@ export default function TestAuthPage() {
         </button>
       </div>
 
-      <AuthModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        defaultMode={mode}
-      />
+      <AuthModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} defaultMode={mode} />
     </div>
   );
-} 
+}

@@ -31,6 +31,10 @@ const querySchema = z.object({
   sortOrder: z.enum(['asc', 'desc']).default('desc'),
 });
 
+const changeRoleSchema = z.object({
+  role: z.enum(['CLIENT', 'REALTOR', 'AGENCY', 'ADMIN']),
+});
+
 // Request types
 interface UpdateProfileRequest {
   Body: {

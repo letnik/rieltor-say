@@ -5,6 +5,7 @@ export interface User {
   email: string;
   phone?: string;
   avatar?: string;
+  bio?: string;
   role: 'user' | 'realtor' | 'verified_realtor' | 'moderator' | 'admin';
   isVerified: boolean;
   rating?: number;

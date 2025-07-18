@@ -135,6 +135,11 @@ async function registerRoutes() {
       environment: NODE_ENV,
     };
   });
+
+  // Health check endpoint
+  fastify.get('/api/health', async (request, reply) => {
+    return { status: 'ok', timestamp: new Date().toISOString() };
+  });
   
   // Debug endpoint for currencies
   fastify.get('/debug/currencies', async () => {

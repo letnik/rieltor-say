@@ -108,8 +108,6 @@ cd backend && npm test
 npm test
 ```
 
-📖 **Детальна документація**: [TESTING.md](./TESTING.md)
-
 ## 📝 Logging
 
 ### Log Structure

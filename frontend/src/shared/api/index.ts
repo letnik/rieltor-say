@@ -1,7 +1,7 @@
 import { ApiResponse, ApiError } from '../types';
 
 // Base API configuration
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
 
 // Request configuration
 interface RequestConfig extends RequestInit {
@@ -97,7 +97,7 @@ class ApiClient {
     return {
       success: true,
       data: data,
-      message: 'Success'
+      message: 'Success',
     };
   }
 
@@ -112,10 +112,15 @@ class ApiClient {
       },
     };
 
+    console.log('Making request to:', url);
+    console.log('Request config:', requestConfig);
+
     try {
       const response = await createRequestWithTimeout(url, requestConfig);
+      console.log('Response status:', response.status);
       return await this.handleResponse<T>(response);
     } catch (error) {
+      console.error('Request error:', error);
       if (error instanceof ApiException) {
         throw error;
       }
@@ -209,32 +214,32 @@ class ApiClient {
   }
 
   // ===== FAVORITES API =====
-  
+
   // Get user's favorite listings
   async getFavorites(): Promise<ApiResponse<any>> {
-    return this.get('/api/users/favorites');
+    return this.get('/users/favorites');
   }
 
   // Add listing to favorites
   async addToFavorites(listingId: string): Promise<ApiResponse<any>> {
-    return this.post('/api/users/favorites', { listingId });
+    return this.post('/users/favorites', { listingId });
   }
 
   // Remove listing from favorites
   async removeFromFavorites(listingId: string): Promise<ApiResponse<any>> {
-    return this.delete(`/api/users/favorites/${listingId}`);
+    return this.delete(`/users/favorites/${listingId}`);
   }
 
   // Check if listing is in favorites
   async checkFavoriteStatus(listingId: string): Promise<ApiResponse<any>> {
-    return this.get(`/api/users/favorites/${listingId}/check`);
+    return this.get(`/users/favorites/${listingId}/check`);
   }
 
   // Toggle favorite status
   async toggleFavorite(listingId: string): Promise<ApiResponse<any>> {
     try {
       const statusResponse = await this.checkFavoriteStatus(listingId);
-      
+
       if (statusResponse.success && statusResponse.data.isFavorite) {
         return this.removeFromFavorites(listingId);
       } else {
@@ -253,34 +258,33 @@ export const apiClient = new ApiClient();
 export const api = {
   // Authentication
   auth: {
-    login: (email: string, password: string) => apiClient.post('/api/auth/login', { email, password }),
-    register: (userData: any) => apiClient.post('/api/auth/register', userData),
-    logout: () => apiClient.post('/api/auth/logout'),
-    refresh: () => apiClient.post('/api/auth/refresh'),
-    forgotPassword: (email: string) => apiClient.post('/api/auth/forgot-password', { email }),
+    login: (email: string, password: string) => apiClient.post('/auth/login', { email, password }),
+    register: (userData: any) => apiClient.post('/auth/register', userData),
+    logout: () => apiClient.post('/auth/logout'),
+    refresh: () => apiClient.post('/auth/refresh'),
+    forgotPassword: (email: string) => apiClient.post('/auth/forgot-password', { email }),
     resetPassword: (token: string, password: string) =>
-      apiClient.post('/api/auth/reset-password', { token, password }),
+      apiClient.post('/auth/reset-password', { token, password }),
   },
 
   // Properties
   properties: {
-    getAll: (params?: any) => apiClient.get('/api/listings', params),
-    getById: (id: string) => apiClient.get(`/api/listings/${id}`),
-    create: (data: any) => apiClient.post('/api/listings', data),
-    update: (id: string, data: any) => apiClient.put(`/api/listings/${id}`, data),
-    delete: (id: string) => apiClient.delete(`/api/listings/${id}`),
-    search: (filters: any) => apiClient.post('/api/listings/search', filters),
-    uploadImages: (id: string, files: FormData) =>
-      apiClient.post(`/api/listings/${id}/images`, files),
+    getAll: (params?: any) => apiClient.get('/listings', params),
+    getById: (id: string) => apiClient.get(`/listings/${id}`),
+    create: (data: any) => apiClient.post('/listings', data),
+    update: (id: string, data: any) => apiClient.put(`/listings/${id}`, data),
+    delete: (id: string) => apiClient.delete(`/listings/${id}`),
+    search: (filters: any) => apiClient.post('/listings/search', filters),
+    uploadImages: (id: string, files: FormData) => apiClient.post(`/listings/${id}/images`, files),
   },
 
   // Users
   users: {
-    getProfile: () => apiClient.get('/api/users/profile'),
-    updateProfile: (data: any) => apiClient.put('/api/users/profile', data),
-    uploadAvatar: (file: FormData) => apiClient.post('/api/users/avatar', file),
-    getRealtors: (params?: any) => apiClient.get('/api/users/realtors', params),
-    getRealtorById: (id: string) => apiClient.get(`/api/users/realtors/${id}`),
+    getProfile: () => apiClient.get('/users/profile'),
+    updateProfile: (data: any) => apiClient.put('/users/profile', data),
+    uploadAvatar: (file: FormData) => apiClient.post('/users/avatar', file),
+    getRealtors: (params?: any) => apiClient.get('/users/realtors', params),
+    getRealtorById: (id: string) => apiClient.get(`/users/realtors/${id}`),
   },
 
   // Favorites
@@ -306,13 +310,15 @@ export const api = {
     getChats: () => apiClient.get('/api/messages/chats'),
     getChatMessages: (chatId: string, params?: any) =>
       apiClient.get(`/api/messages/chats/${chatId}`, params),
-    sendMessage: (chatId: string, data: any) => apiClient.post(`/api/messages/chats/${chatId}`, data),
+    sendMessage: (chatId: string, data: any) =>
+      apiClient.post(`/api/messages/chats/${chatId}`, data),
     markAsRead: (chatId: string) => apiClient.patch(`/api/messages/chats/${chatId}/read`),
   },
 
   // Analytics
   analytics: {
-    getPropertyStats: (propertyId: string) => apiClient.get(`/api/analytics/properties/${propertyId}`),
+    getPropertyStats: (propertyId: string) =>
+      apiClient.get(`/api/analytics/properties/${propertyId}`),
     getRealtorStats: () => apiClient.get('/api/analytics/realtor'),
   },
 

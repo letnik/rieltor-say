@@ -1,148 +1,198 @@
 # Rieltor Says - Frontend
 
-Сучасний фронтенд-додаток для платформи ріелторів, побудований на Next.js 15 з TypeScript та Tailwind CSS.
+[![Next.js](https://img.shields.io/badge/Next.js-15-black.svg)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-4.0-38B2AC.svg)](https://tailwindcss.com/)
+[![Jest](https://img.shields.io/badge/Jest-Testing-orange.svg)](https://jestjs.io/)
+[![ESLint](https://img.shields.io/badge/ESLint-Linting-red.svg)](https://eslint.org/)
 
-## 🚀 Технології
+> Сучасний фронтенд-додаток для платформи ріелторів, побудований на Next.js 15 з TypeScript та Tailwind CSS.
 
-- **Next.js 15** - React фреймворк з App Router
-- **TypeScript** - Типізація для надійності коду
-- **Tailwind CSS** - Utility-first CSS фреймворк
-- **React Context API** - Управління станом
-- **Jest + Testing Library** - Тестування компонентів
-- **ESLint + Prettier** - Якість та форматування коду
-- **Husky + lint-staged** - Pre-commit hooks
+## ✨ Можливості
+
+- 🏠 **Управління нерухомістю** - Перегляд, пошук та управління оголошеннями
+- 🔍 **Розширений пошук** - Фільтри, геолокація, збережені запити
+- 👤 **Аутентифікація користувачів** - Безпечний вхід/реєстрація з JWT
+- 💬 **Повідомлення в реальному часі** - Внутрішня система комунікації
+- 📱 **Адаптивний дизайн** - Mobile-first підхід
+- 🎨 **Сучасний UI/UX** - Чистий, інтуїтивний інтерфейс
+- ⚡ **Оптимізована продуктивність** - Швидке завантаження та плавні взаємодії
+
+## 🚀 Швидкий старт
+
+### Вимоги
+- Node.js 20+
+- npm 8+
+
+### Встановлення
+```bash
+# Встановлення залежностей
+npm install
+
+# Запуск сервера розробки
+npm run dev
+```
+
+Додаток буде доступний за адресою http://localhost:3000
+
+## 🛠️ Технологічний стек
+
+### Основні технології
+- **Framework**: Next.js 15 (App Router)
+- **Мова**: TypeScript 5.0
+- **Стилізація**: Tailwind CSS v4
+- **Управління станом**: React Context API
+- **Тестування**: Jest + React Testing Library
+
+### Інструменти розробки
+- **Лінтер**: ESLint + Prettier
+- **Git Hooks**: Husky + lint-staged
+- **Збірка**: Next.js built-in bundler
+- **Менеджер пакетів**: npm
 
 ## 📁 Структура проекту (Feature-Sliced Design)
 
 ```
 src/
 ├── app/                 # Next.js App Router
-│   ├── layout.tsx       # Головний layout
+│   ├── layout.tsx       # Кореневий layout
 │   ├── page.tsx         # Головна сторінка
 │   └── globals.css      # Глобальні стилі
 ├── shared/              # Спільні ресурси
 │   ├── types/           # TypeScript типи
-│   └── ui/              # Переюзабельні UI компоненти
+│   ├── ui/              # Перевикористовувані UI компоненти
+│   ├── hooks/           # Кастомні React хуки
+│   ├── utils/           # Утилітарні функції
+│   └── constants/       # Константи додатку
+├── entities/            # Бізнес-сутності
+│   ├── Property/        # Компоненти нерухомості
+│   ├── User/            # Компоненти користувачів
+│   └── Listing/         # Компоненти оголошень
+├── features/            # Бізнес-функції
+│   ├── auth/            # Аутентифікація
+│   ├── search/          # Функціональність пошуку
+│   └── favorites/       # Управління улюбленими
 ├── widgets/             # Складні UI блоки
 │   ├── layout/          # Layout компоненти
 │   └── navigation/      # Навігаційні компоненти
-├── features/            # Бізнес-логіка
-│   └── search/          # Функціонал пошуку
-├── entities/            # Бізнес-сутності
 ├── contexts/            # React Context провайдери
 └── styles/              # Додаткові стилі
 ```
 
-## 🛠 Встановлення та запуск
-
-### Встановлення залежностей
-```bash
-npm install
-```
-
-### Запуск в режимі розробки
-```bash
-npm run dev
-```
-
-Додаток буде доступний на http://localhost:3000
-
-### Збірка для продакшену
-```bash
-npm run build
-npm run start
-```
-
 ## 🧪 Тестування
+
+### Структура тестів
+- **Unit/Integration тести**: Розташовані поруч з компонентами (`Component.test.tsx`)
+- **Тестові файли**: `frontend/src/Component.test.tsx` або `frontend/src/Component/__tests__/Component.test.tsx`
 
 ### Запуск тестів
 ```bash
-npm run test
-```
+# Запуск всіх тестів
+npm test
 
-### Тести в watch режимі
-```bash
+# Запуск тестів у режимі watch
 npm run test:watch
-```
 
-### Покриття коду
-```bash
+# Запуск тестів з покриттям
 npm run test:coverage
+
+# Запуск тестів для конкретного файлу
+npm test -- Component.test.tsx
 ```
 
-## 📋 Скрипти
+### Приклади тестів
+```tsx
+// Button.test.tsx
+import { render, screen } from '@testing-library/react';
+import { Button } from './Button';
 
-- `npm run dev` - Запуск в режимі розробки
-- `npm run build` - Збірка для продакшену
-- `npm run start` - Запуск продакшен збірки
-- `npm run lint` - Перевірка коду ESLint
-- `npm run lint:fix` - Автоматичне виправлення ESLint помилок
-- `npm run format` - Форматування коду Prettier
-- `npm run test` - Запуск тестів
-- `npm run test:watch` - Тести в watch режимі
-- `npm run test:coverage` - Покриття коду
+describe('Button', () => {
+  it('рендериться правильно', () => {
+    render(<Button>Натисни мене</Button>);
+    expect(screen.getByText('Натисни мене')).toBeInTheDocument();
+  });
+});
+```
 
-## 🏗 Архітектура
+## 📝 Логування
 
-### State Management
-Додаток використовує React Context API для управління станом:
-- `AppContext` - Головний контекст з навігацією, авторизацією, пошуком
-- Централізований стан з useReducer
-- Типізовані actions та state
+### Структура логів
+- **Frontend логи**: `frontend/logs/` (ui.log, errors.log, тощо)
+- **Рівні логів**: ERROR, WARN, INFO, DEBUG
+- **Браузер**: Логи в консоль
+- **SSR**: Логи в файли
 
-### Компоненти
-- **Shared UI** - Переюзабельні компоненти (Button, LoadingSpinner, ErrorBoundary)
-- **Widgets** - Складні UI блоки (Sidebar, TopBar, LayoutContent)
-- **Features** - Бізнес-логіка (SearchForm)
+### Використання
+```tsx
+import { logFrontend } from '@/shared/logger';
 
-### Типізація
-Всі типи винесені в `src/shared/types/index.ts`:
-- User, SearchFilters, Notification
-- NavigationSection, Property
-- API response types
+// Логування UI подій
+logFrontend('info', 'ui', 'Компонент змонтовано');
+
+// Логування помилок
+logFrontend('error', 'ui', 'Помилка компонента', { error });
+```
 
 ## 🎨 Стилізація
 
 ### Tailwind CSS
-- Utility-first підхід
-- Responsive дизайн (mobile-first)
-- Кастомні компоненти з Tailwind класами
+- **Utility-first підхід**
+- **Адаптивний дизайн** (mobile-first)
+- **Кастомні компоненти** з Tailwind класами
+- **Підтримка темної/світлої теми**
 
-### Адаптивність
-- Mobile-first підхід
-- Breakpoints: sm (640px), md (768px), lg (1024px)
-- Адаптивна навігація з mobile menu
+### Адаптивні breakpoints
+- `sm`: 640px
+- `md`: 768px
+- `lg`: 1024px
+- `xl`: 1280px
+- `2xl`: 1536px
 
 ## ♿ Доступність (A11y)
 
-- Семантичні HTML теги
-- ARIA labels та roles
-- Keyboard navigation
-- Focus management
-- Screen reader support
+- **Семантичні HTML** теги
+- **ARIA лейбли** та ролі
+- **Підтримка навігації з клавіатури**
+- **Управління фокусом**
+- **Сумісність зі скрін-рідерами**
+- **Відповідність контрасту кольорів**
 
-## 🔧 Якість коду
+## 🔧 Розробка
 
-### ESLint + Prettier
-- Автоматичне форматування коду
-- Правила якості коду
-- Pre-commit hooks з Husky
+### Доступні скрипти
+```bash
+npm run dev              # Запуск сервера розробки
+npm run build            # Збірка для production
+npm run start            # Запуск production сервера
+npm run lint             # Запуск ESLint
+npm run lint:fix         # Виправлення помилок ESLint
+npm run format           # Форматування з Prettier
+npm run test             # Запуск тестів
+npm run test:watch       # Запуск тестів у режимі watch
+npm run test:coverage    # Запуск тестів з покриттям
+```
 
-### Pre-commit Hooks
-- Автоматичний lint та format перед комітом
-- Тести на змінених файлах
-- Блокування коміту при помилках
+### Якість коду
+- **ESLint**: Правила якості коду
+- **Prettier**: Форматування коду
+- **TypeScript**: Строга перевірка типів
+- **Husky**: Pre-commit хуки
+
+### Pre-commit хуки
+- Автоматичне лінтування та форматування
+- Тести на змінені файли
+- Блокування комітів при помилках
 
 ## 🧩 Компоненти
 
-### Shared UI Components
+### Спільні UI компоненти
 
 #### Button
 ```tsx
 import { Button } from '@/shared/ui';
 
 <Button variant="primary" size="lg" loading={isLoading}>
-  Кнопка
+  Натисни мене
 </Button>
 ```
 
@@ -162,31 +212,16 @@ import { ErrorBoundary } from '@/shared/ui';
 </ErrorBoundary>
 ```
 
-### Context Usage
-
+### Використання Context
 ```tsx
 import { useAppContext } from '@/contexts/AppContext';
 
 const { state, setActiveSection, addNotification } = useAppContext();
 ```
 
-## 📚 Розробка
-
-### Додавання нового компонента
-1. Створіть компонент у відповідній папці (shared/ui, widgets, features)
-2. Додайте типи в shared/types
-3. Створіть тести в __tests__
-4. Експортуйте через index.ts
-
-### Додавання нової фічі
-1. Створіть папку в features/
-2. Додайте компоненти та логіку
-3. Оновіть типи та контекст при потребі
-4. Додайте тести
-
 ## 🚀 Деплой
 
-### Vercel (рекомендовано)
+### Vercel (Рекомендовано)
 ```bash
 npm install -g vercel
 vercel
@@ -198,18 +233,41 @@ docker build -t rieltor-says-frontend .
 docker run -p 3000:3000 rieltor-says-frontend
 ```
 
-## 📄 Ліцензія
+### Змінні середовища
+```bash
+# Розробка
+NEXT_PUBLIC_API_URL=http://localhost:8000
+NEXT_PUBLIC_APP_NAME=Rieltor Says
 
-Цей проект є приватним і призначений для внутрішнього використання.
+# Production
+NEXT_PUBLIC_API_URL=https://api.rieltor-says.com
+NEXT_PUBLIC_APP_NAME=Rieltor Says
+```
 
 ## 🤝 Внесок
 
-1. Форкніть проект
-2. Створіть feature branch (`git checkout -b feature/AmazingFeature`)
-3. Закомітьте зміни (`git commit -m 'Add some AmazingFeature'`)
-4. Запушіть branch (`git push origin feature/AmazingFeature`)
-5. Відкрийте Pull Request
+1. Форк репозиторію
+2. Створення feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
-## 📞 Підтримка
+### Code Style
+- **TypeScript**: Strict mode enabled
+- **ESLint**: Airbnb config
+- **Prettier**: Consistent formatting
+- **Commits**: Conventional Commits
 
-При виникненні питань зверніться до команди розробки.
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](../LICENSE) file for details.
+
+## 🆘 Support
+
+- **Documentation**: [instruction/](../instruction/)
+- **Issues**: [GitHub Issues](https://github.com/your-username/rieltor-says/issues)
+- **Chat History**: [logs/_chat_history.md](../logs/_chat_history.md)
+
+---
+
+**Built with ❤️ using Next.js and TypeScript**

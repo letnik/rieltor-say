@@ -12,10 +12,10 @@ interface RegisterFormProps {
   standalone?: boolean;
 }
 
-const RegisterForm: React.FC<RegisterFormProps> = ({ 
-  onSuccess, 
-  onToggleForm, 
-  standalone = false 
+const RegisterForm: React.FC<RegisterFormProps> = ({
+  onSuccess,
+  onToggleForm,
+  standalone = false,
 }) => {
   const router = useRouter();
   const { state, register } = useAuthContext();
@@ -37,21 +37,21 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
 
     // Username validation
     if (!formData.username.trim()) {
-      errors.username = 'Ім\'я користувача обов\'язкове';
+      errors.username = "Ім'я користувача обов'язкове";
     } else if (formData.username.trim().length < 2) {
-      errors.username = 'Ім\'я користувача повинно містити мінімум 2 символи';
+      errors.username = "Ім'я користувача повинно містити мінімум 2 символи";
     }
 
     // Email validation
     if (!formData.email) {
-      errors.email = 'Email обов\'язковий';
+      errors.email = "Email обов'язковий";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       errors.email = 'Невірний формат email';
     }
 
     // Password validation
     if (!formData.password) {
-      errors.password = 'Пароль обов\'язковий';
+      errors.password = "Пароль обов'язковий";
     } else if (formData.password.length < 8) {
       errors.password = 'Пароль повинен містити мінімум 8 символів';
     } else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(formData.password)) {
@@ -60,7 +60,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
 
     // Confirm password validation
     if (!formData.confirmPassword) {
-      errors.confirmPassword = 'Підтвердження пароля обов\'язкове';
+      errors.confirmPassword = "Підтвердження пароля обов'язкове";
     } else if (formData.password !== formData.confirmPassword) {
       errors.confirmPassword = 'Паролі не співпадають';
     }
@@ -81,7 +81,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
     }));
@@ -94,7 +94,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
 
   const clearFieldError = (name: string) => {
     if (validationErrors[name]) {
-      setValidationErrors(prev => {
+      setValidationErrors((prev) => {
         const newErrors = { ...prev };
         delete newErrors[name];
         return newErrors;
@@ -104,7 +104,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
@@ -112,7 +112,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
     try {
       await register(formData);
       onSuccess?.();
-      
+
       if (standalone) {
         // Redirect to dashboard or onboarding
         router.push('/dashboard');
@@ -249,13 +249,38 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
               disabled={state.isLoading}
             >
               {showPassword ? (
-                <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
+                <svg
+                  className="w-5 h-5 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"
+                  />
                 </svg>
               ) : (
-                <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                <svg
+                  className="w-5 h-5 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                  />
                 </svg>
               )}
             </button>
@@ -292,13 +317,38 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
               disabled={state.isLoading}
             >
               {showConfirmPassword ? (
-                <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
+                <svg
+                  className="w-5 h-5 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"
+                  />
                 </svg>
               ) : (
-                <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                <svg
+                  className="w-5 h-5 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                  />
                 </svg>
               )}
             </button>
@@ -326,8 +376,8 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
               Я погоджуюся з{' '}
               <Link href="/terms" className="text-orange-600 hover:text-orange-500">
                 умовами користування
-              </Link>
-              {' '}та{' '}
+              </Link>{' '}
+              та{' '}
               <Link href="/privacy" className="text-orange-600 hover:text-orange-500">
                 політикою конфіденційності
               </Link>
@@ -351,9 +401,10 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
           disabled={state.isLoading}
           className={`
             w-full py-3 px-4 rounded-lg font-medium text-white transition-colors
-            ${state.isLoading 
-              ? 'bg-gray-400 cursor-not-allowed' 
-              : 'bg-orange-500 hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2'
+            ${
+              state.isLoading
+                ? 'bg-gray-400 cursor-not-allowed'
+                : 'bg-orange-500 hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2'
             }
           `}
         >
@@ -384,8 +435,8 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
         {standalone && (
           <div className="text-center">
             <span className="text-sm text-gray-600">Вже маєте акаунт? </span>
-            <Link 
-              href="/login" 
+            <Link
+              href="/login"
               className="text-sm text-orange-600 hover:text-orange-500 font-medium"
             >
               Увійти
@@ -397,4 +448,4 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
   );
 };
 
-export default RegisterForm; 
+export default RegisterForm;

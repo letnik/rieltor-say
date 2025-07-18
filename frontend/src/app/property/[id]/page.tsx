@@ -7,10 +7,14 @@ import { Property } from '../../../shared/types';
 
 // Dynamic imports для компонентів, що використовують browser APIs
 const PhotoGallery = dynamic(() => import('../../../entities/PhotoGallery'), { ssr: false });
-const PropertyCharacteristics = dynamic(() => import('../../../entities/PropertyCharacteristics'), { ssr: false });
+const PropertyCharacteristics = dynamic(() => import('../../../entities/PropertyCharacteristics'), {
+  ssr: false,
+});
 const LocationMap = dynamic(() => import('../../../entities/LocationMap'), { ssr: false });
 const ContactButtons = dynamic(() => import('../../../entities/ContactButtons'), { ssr: false });
-const SimilarProperties = dynamic(() => import('../../../entities/SimilarProperties'), { ssr: false });
+const SimilarProperties = dynamic(() => import('../../../entities/SimilarProperties'), {
+  ssr: false,
+});
 const RealtorInfo = dynamic(() => import('../../../entities/RealtorInfo'), { ssr: false });
 
 // API call function
@@ -40,7 +44,8 @@ export default function PropertyPage() {
   const mockData: Property = {
     id: propertyId,
     title: 'Сучасний будинок з садом',
-    description: 'Сучасний будинок з садом та гаражем у тихому районі. Ідеальне місце для сім\'ї з дітьми.',
+    description:
+      "Сучасний будинок з садом та гаражем у тихому районі. Ідеальне місце для сім'ї з дітьми.",
     category: 'sale',
     type: 'house',
     pricing: {
@@ -91,42 +96,48 @@ export default function PropertyPage() {
         {
           id: '1',
           url: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800&h=600&fit=crop',
-          thumbnail: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=400&h=300&fit=crop',
+          thumbnail:
+            'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=400&h=300&fit=crop',
           alt: 'Фасад будинку',
           order: 1,
         },
         {
           id: '2',
           url: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop',
-          thumbnail: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=300&fit=crop',
+          thumbnail:
+            'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=300&fit=crop',
           alt: 'Вітальня',
           order: 2,
         },
         {
           id: '3',
           url: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&h=600&fit=crop',
-          thumbnail: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&h=300&fit=crop',
+          thumbnail:
+            'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&h=300&fit=crop',
           alt: 'Кухня',
           order: 3,
         },
         {
           id: '4',
           url: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&h=600&fit=crop',
-          thumbnail: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400&h=300&fit=crop',
+          thumbnail:
+            'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400&h=300&fit=crop',
           alt: 'Спальня',
           order: 4,
         },
         {
           id: '5',
           url: 'https://images.unsplash.com/photo-1560185007-5f0bb1866cab?w=800&h=600&fit=crop',
-          thumbnail: 'https://images.unsplash.com/photo-1560185007-5f0bb1866cab?w=400&h=300&fit=crop',
+          thumbnail:
+            'https://images.unsplash.com/photo-1560185007-5f0bb1866cab?w=400&h=300&fit=crop',
           alt: 'Ванна кімната',
           order: 5,
         },
         {
           id: '6',
           url: 'https://images.unsplash.com/photo-1540518614846-7eded1ee7d44?w=800&h=600&fit=crop',
-          thumbnail: 'https://images.unsplash.com/photo-1540518614846-7eded1ee7d44?w=400&h=300&fit=crop',
+          thumbnail:
+            'https://images.unsplash.com/photo-1540518614846-7eded1ee7d44?w=400&h=300&fit=crop',
           alt: 'Спальня',
           order: 6,
         },
@@ -161,7 +172,7 @@ export default function PropertyPage() {
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
-      
+
       if (useApi) {
         try {
           console.log('🔄 Завантажуємо з API...');
@@ -177,50 +188,57 @@ export default function PropertyPage() {
             type: data.propertyType?.toLowerCase() || 'house',
             pricing: {
               ...mockData.pricing,
-              ...(typeof data.priceInfo === 'string' ? JSON.parse(data.priceInfo) : data.priceInfo || {}),
+              ...(typeof data.priceInfo === 'string'
+                ? JSON.parse(data.priceInfo)
+                : data.priceInfo || {}),
             },
             features: {
               ...mockData.features,
-              ...(typeof data.basicInfo === 'string' ? JSON.parse(data.basicInfo) : data.basicInfo || {}),
+              ...(typeof data.basicInfo === 'string'
+                ? JSON.parse(data.basicInfo)
+                : data.basicInfo || {}),
             },
             views: data.viewsCount || 0,
             favorites: data.favoritesCount || 0,
             realtor: {
               ...mockData.realtor,
               id: data.realtor?.id || mockData.realtor.id,
-              username: `${data.realtor?.profile?.firstName || 'Unknown'}_${data.realtor?.profile?.lastName || 'User'}`.toLowerCase(),
+              username:
+                `${data.realtor?.profile?.firstName || 'Unknown'}_${data.realtor?.profile?.lastName || 'User'}`.toLowerCase(),
               email: data.realtor?.email || mockData.realtor.email,
               agencyName: data.realtor?.profile?.agencyName || mockData.realtor.agencyName,
               rating: data.realtor?.profile?.rating || mockData.realtor.rating,
-              workExperience: data.realtor?.profile?.experienceYears || mockData.realtor.workExperience,
+              workExperience:
+                data.realtor?.profile?.experienceYears || mockData.realtor.workExperience,
               isVerified: data.realtor?.profile?.verificationStatus === 'VERIFIED',
             },
             media: {
-              images: data.media?.map((media: any, index: number) => ({
-                id: media.id,
-                url: media.fileUrl,
-                thumbnail: media.fileUrl,
-                alt: media.altText || `Property image ${index + 1}`,
-                order: media.sortOrder || index + 1,
-              })) || mockData.media.images,
+              images:
+                data.media?.map((media: any, index: number) => ({
+                  id: media.id,
+                  url: media.fileUrl,
+                  thumbnail: media.fileUrl,
+                  alt: media.altText || `Property image ${index + 1}`,
+                  order: media.sortOrder || index + 1,
+                })) || mockData.media.images,
               videos: [],
             },
           };
-          
+
           setApiData(transformedData);
         } catch (error) {
           console.error('❌ Помилка API, використовуємо mock дані');
           setApiData(null);
         }
       }
-      
+
       setTimeout(() => setLoading(false), 500);
     };
 
     loadData();
   }, [propertyId, useApi]);
 
-  const data = (useApi && apiData) ? apiData : mockData;
+  const data = useApi && apiData ? apiData : mockData;
 
   if (loading) {
     return (
@@ -236,7 +254,7 @@ export default function PropertyPage() {
 
   return (
     <div className="h-screen flex flex-col">
-      <div style={{background: '#ffeeba', color: '#333', padding: 8, marginBottom: 8}}>
+      <div style={{ background: '#ffeeba', color: '#333', padding: 8, marginBottom: 8 }}>
         DEBUG: propertyId = {propertyId}
       </div>
       {/* Header з breadcrumbs та toggle */}
@@ -244,7 +262,8 @@ export default function PropertyPage() {
         <div className="flex items-center justify-between">
           <div>
             <nav className="text-sm text-gray-500 mb-1">
-              <span>Головна</span> / <span>Пошук</span> / <span className="text-gray-900">Оголошення</span>
+              <span>Головна</span> / <span>Пошук</span> /{' '}
+              <span className="text-gray-900">Оголошення</span>
             </nav>
             <h1 className="text-xl font-bold text-gray-900">
               {data.title} • {data.location.address}
@@ -282,10 +301,7 @@ export default function PropertyPage() {
 
             {/* Contact Buttons */}
             <div className="p-6 border-b border-gray-200">
-              <ContactButtons 
-                realtor={data.realtor} 
-                property={data}
-              />
+              <ContactButtons realtor={data.realtor} property={data} />
             </div>
 
             {/* Similar Properties */}
@@ -299,8 +315,8 @@ export default function PropertyPage() {
         <div className="w-1/2 flex flex-col border-l border-gray-200">
           {/* Content based on active tab */}
           {activeTab === 'photos' ? (
-            <PhotoGallery 
-              images={data.media.images} 
+            <PhotoGallery
+              images={data.media.images}
               showTabs={true}
               activeTab={activeTab}
               onTabChange={setActiveTab}
@@ -330,8 +346,8 @@ export default function PropertyPage() {
                   Карта
                 </button>
               </div>
-              
-              <LocationMap 
+
+              <LocationMap
                 coordinates={data.location.coordinates}
                 address={data.location.address}
                 title={data.title}
@@ -342,4 +358,4 @@ export default function PropertyPage() {
       </div>
     </div>
   );
-} 
+}

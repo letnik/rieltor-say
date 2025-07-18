@@ -15,25 +15,27 @@ type SortOption = 'distance_asc' | 'rating_desc' | 'price_asc' | 'price_desc' | 
 // Функція для розрахунку відстані між двома точками (формула Haversine)
 function calculateDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371; // Радіус Землі в км
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLng = (lng2 - lng1) * Math.PI / 180;
-  const a = 
-    Math.sin(dLat/2) * Math.sin(dLat/2) +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-    Math.sin(dLng/2) * Math.sin(dLng/2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLng / 2) *
+      Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c; // Відстань в км
 }
 
 export default function SearchResultsPage() {
   const searchParams = useSearchParams();
-  
+
   const [filters, setFilters] = useState<SearchFilters>({
-    category: undefined, // Показуємо всі категорії за замовчуванням
+    category: 'rent', // Показуємо всі категорії за замовчуванням
     type: [],
     currency: 'UAH',
   });
-  
+
   const [apiProperties, setApiProperties] = useState<Property[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -51,22 +53,30 @@ export default function SearchResultsPage() {
           const transformedProperties: Property[] = listings.map((listing: any) => {
             // Категорія
             let category: 'rent' | 'sale' | 'commercial' = 'rent';
-            if (listing.dealType && listing.dealType.toLowerCase().includes('sale')) category = 'sale';
-            if (listing.dealType && listing.dealType.toLowerCase().includes('commercial')) category = 'commercial';
+            if (listing.dealType && listing.dealType.toLowerCase().includes('sale'))
+              category = 'sale';
+            if (listing.dealType && listing.dealType.toLowerCase().includes('commercial'))
+              category = 'commercial';
 
             // Тип
             const type = listing.propertyType?.toLowerCase() || 'apartment';
 
             // Фото
-            const mainImage = listing.mainImage && typeof listing.mainImage === 'string' && listing.mainImage.length > 0
-              ? listing.mainImage
-              : 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800&h=600&fit=crop';
+            const mainImage =
+              listing.mainImage &&
+              typeof listing.mainImage === 'string' &&
+              listing.mainImage.length > 0
+                ? listing.mainImage
+                : 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800&h=600&fit=crop';
 
             // Realtor
             const realtorProfile = listing.realtor?.profile || {};
             const realtor: Realtor = {
               id: listing.realtor?.id || 'unknown',
-              username: realtorProfile.firstName && realtorProfile.lastName ? `${realtorProfile.firstName}_${realtorProfile.lastName}`.toLowerCase() : 'unknown_user',
+              username:
+                realtorProfile.firstName && realtorProfile.lastName
+                  ? `${realtorProfile.firstName}_${realtorProfile.lastName}`.toLowerCase()
+                  : 'unknown_user',
               email: listing.realtor?.email || 'unknown@test.com',
               phone: '+380123456789',
               avatar: '',
@@ -97,10 +107,22 @@ export default function SearchResultsPage() {
                 nearbyInfrastructure: [],
               },
               features: {
-                rooms: typeof listing.basicInfo === 'string' ? JSON.parse(listing.basicInfo).rooms : listing.basicInfo?.rooms || 1,
-                totalArea: typeof listing.basicInfo === 'string' ? JSON.parse(listing.basicInfo).totalArea : listing.basicInfo?.totalArea || 40,
-                floor: typeof listing.basicInfo === 'string' ? JSON.parse(listing.basicInfo).floor : listing.basicInfo?.floor || 1,
-                totalFloors: typeof listing.basicInfo === 'string' ? JSON.parse(listing.basicInfo).totalFloors : listing.basicInfo?.totalFloors || 10,
+                rooms:
+                  typeof listing.basicInfo === 'string'
+                    ? JSON.parse(listing.basicInfo).rooms
+                    : listing.basicInfo?.rooms || 1,
+                totalArea:
+                  typeof listing.basicInfo === 'string'
+                    ? JSON.parse(listing.basicInfo).totalArea
+                    : listing.basicInfo?.totalArea || 40,
+                floor:
+                  typeof listing.basicInfo === 'string'
+                    ? JSON.parse(listing.basicInfo).floor
+                    : listing.basicInfo?.floor || 1,
+                totalFloors:
+                  typeof listing.basicInfo === 'string'
+                    ? JSON.parse(listing.basicInfo).totalFloors
+                    : listing.basicInfo?.totalFloors || 10,
                 buildingType: 'secondary',
                 condition: 'good_condition',
                 heating: 'gas',
@@ -120,8 +142,14 @@ export default function SearchResultsPage() {
                 childrenFriendly: false,
               },
               pricing: {
-                price: typeof listing.priceInfo === 'string' ? JSON.parse(listing.priceInfo).price : listing.priceInfo?.price || 0,
-                currency: typeof listing.priceInfo === 'string' ? JSON.parse(listing.priceInfo).currency : listing.priceInfo?.currency || 'UAH',
+                price:
+                  typeof listing.priceInfo === 'string'
+                    ? JSON.parse(listing.priceInfo).price
+                    : listing.priceInfo?.price || 0,
+                currency:
+                  typeof listing.priceInfo === 'string'
+                    ? JSON.parse(listing.priceInfo).currency
+                    : listing.priceInfo?.currency || 'UAH',
                 priceNegotiable: false,
               },
               media: {
@@ -170,30 +198,35 @@ export default function SearchResultsPage() {
     const priceFrom = searchParams.get('priceFrom');
     const priceTo = searchParams.get('priceTo');
     const q = searchParams.get('q'); // текстовий пошук з Header
-    
+
     // Валідні типи нерухомості
     const validPropertyTypes = ['apartment', 'house', 'room', 'commercial', 'land'];
-    const isValidPropertyType = propertyType && validPropertyTypes.includes(propertyType.toLowerCase());
-    
-    setFilters(prev => ({
+    const isValidPropertyType =
+      propertyType && validPropertyTypes.includes(propertyType.toLowerCase());
+
+    setFilters((prev) => ({
       ...prev,
       ...(category && { category }),
-      ...(isValidPropertyType && { type: [propertyType.toLowerCase() as 'apartment' | 'house' | 'room' | 'commercial' | 'land'] }),
+      ...(isValidPropertyType && {
+        type: [
+          propertyType.toLowerCase() as 'apartment' | 'house' | 'room' | 'commercial' | 'land',
+        ],
+      }),
       ...(priceFrom && { priceFrom: parseInt(priceFrom) }),
       ...(priceTo && { priceTo: parseInt(priceTo) }),
     }));
   }, [searchParams]);
-  
+
   // Фільтрація та сортування (тільки по API даних)
   const [sortBy, setSortBy] = useState<SortOption>('distance_asc');
   const [searchCenter, setSearchCenter] = useState<{ lat: number; lng: number }>({
     lat: 49.8397,
-    lng: 24.0297
+    lng: 24.0297,
   });
 
   const filteredAndSortedProperties = useMemo(() => {
     console.log('Filtering properties:', { filters, apiPropertiesCount: apiProperties.length });
-    
+
     let filtered = apiProperties.filter((property) => {
       // Фільтр за категорією
       if (filters.category && property.category !== filters.category) {
@@ -207,16 +240,26 @@ export default function SearchResultsPage() {
       }
       // Фільтр за ціною
       if (filters.priceFrom && property.pricing.price < filters.priceFrom) {
-        console.log('Filtered out by priceFrom:', property.id, property.pricing.price, filters.priceFrom);
+        console.log(
+          'Filtered out by priceFrom:',
+          property.id,
+          property.pricing.price,
+          filters.priceFrom,
+        );
         return false;
       }
       if (filters.priceTo && property.pricing.price > filters.priceTo) {
-        console.log('Filtered out by priceTo:', property.id, property.pricing.price, filters.priceTo);
+        console.log(
+          'Filtered out by priceTo:',
+          property.id,
+          property.pricing.price,
+          filters.priceTo,
+        );
         return false;
       }
       return true;
     });
-    
+
     console.log('Filtered properties count:', filtered.length);
     // Сортування (можна додати логіку)
     return filtered;
@@ -234,14 +277,14 @@ export default function SearchResultsPage() {
     <div className="w-full h-full flex flex-row">
       <div className="w-1/2 max-w-none pr-4 flex flex-col overflow-y-auto h-full">
         <div className="bg-white pb-4">
-          <SearchForm 
-            onFiltersChange={handleFiltersChange} 
-            defaultFilters={filters}
-          />
+          <SearchForm onFiltersChange={handleFiltersChange} defaultFilters={filters} />
           {/* Сортування та лічильник результатів */}
           <div className="flex items-center justify-between mt-4 px-4">
             <div className="text-sm text-gray-600">
-              Знайдено: <span className="bg-orange-500 text-white px-2 py-1 rounded-full text-xs font-semibold">{filteredAndSortedProperties.length}</span>
+              Знайдено:{' '}
+              <span className="bg-orange-500 text-white px-2 py-1 rounded-full text-xs font-semibold">
+                {filteredAndSortedProperties.length}
+              </span>
             </div>
             <select
               value={sortBy}
@@ -269,4 +312,4 @@ export default function SearchResultsPage() {
       </div>
     </div>
   );
-} 
+}

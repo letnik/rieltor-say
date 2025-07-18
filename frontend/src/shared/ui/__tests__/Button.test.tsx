@@ -31,7 +31,7 @@ describe('Button Component', () => {
 
   it('shows loading state', () => {
     render(<Button loading>Loading Button</Button>);
-    expect(screen.getByText('Завантаження...')).toBeInTheDocument();
+    expect(screen.getAllByText('Завантаження...')).toHaveLength(2);
   });
 
   it('is disabled when loading', () => {

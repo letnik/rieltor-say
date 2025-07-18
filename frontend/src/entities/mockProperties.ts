@@ -236,7 +236,7 @@ export const mockProperties: Property[] = [
       city: 'Львів',
       district: 'Сихівський район',
       region: 'Львівська область',
-      coordinates: { lat: 49.790, lng: 24.057 },
+      coordinates: { lat: 49.79, lng: 24.057 },
     },
     features: {
       totalArea: 72,
@@ -485,7 +485,7 @@ export const mockProperties: Property[] = [
       city: 'Львів',
       district: 'Личаківський район',
       region: 'Львівська область',
-      coordinates: { lat: 49.830, lng: 24.070 },
+      coordinates: { lat: 49.83, lng: 24.07 },
     },
     features: {
       totalArea: 48,
@@ -651,7 +651,7 @@ export const mockProperties: Property[] = [
       city: 'Львів',
       district: 'Сихівський район',
       region: 'Львівська область',
-      coordinates: { lat: 49.800, lng: 24.050 },
+      coordinates: { lat: 49.8, lng: 24.05 },
     },
     features: {
       totalArea: 45,
@@ -734,7 +734,7 @@ export const mockProperties: Property[] = [
       city: 'Львів',
       district: 'Шевченківський район',
       region: 'Львівська область',
-      coordinates: { lat: 49.870, lng: 24.020 },
+      coordinates: { lat: 49.87, lng: 24.02 },
     },
     features: {
       totalArea: 55,
@@ -817,7 +817,7 @@ export const mockProperties: Property[] = [
       city: 'Львів',
       district: 'Шевченківський район',
       region: 'Львівська область',
-      coordinates: { lat: 49.880, lng: 24.030 },
+      coordinates: { lat: 49.88, lng: 24.03 },
     },
     features: {
       totalArea: 60,
@@ -888,4 +888,4 @@ export const mockProperties: Property[] = [
     createdAt: '',
     updatedAt: '',
   },
-]; 
+];

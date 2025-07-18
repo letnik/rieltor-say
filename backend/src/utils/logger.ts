@@ -1,4 +1,4 @@
-import { FastifyInstance } from 'fastify';
+import { FastifyInstance, FastifyRequest } from 'fastify';
 import fs from 'fs';
 import path from 'path';
 
@@ -29,7 +29,7 @@ export interface LogEntry {
   level: LogLevel;
   category: LogCategory;
   message: string;
-  context?: Record<string, any>;
+  context?: Record<string, any> | undefined;
   userId?: number;
   requestId?: string;
   ip?: string;
@@ -58,9 +58,15 @@ export class Logger {
     }
   }
 
-  // Get log file path
-  private getLogFilePath(category: LogCategory): string {
+  // Додаємо новий метод для визначення файлу логу
+  private getLogFilePathByLevelAndCategory(level: LogLevel, category: LogCategory): string {
     const date = new Date().toISOString().split('T')[0];
+    if (level === LogLevel.ERROR) return path.join(this.logDir, `errors_${date}.log`);
+    if (category === LogCategory.API) return path.join(this.logDir, `access_${date}.log`);
+    if (category === LogCategory.SYSTEM) return path.join(this.logDir, `system_${date}.log`);
+    if (category === LogCategory.DATABASE) return path.join(this.logDir, `database_${date}.log`);
+    if (category === LogCategory.AUTH) return path.join(this.logDir, `auth_${date}.log`);
+    // fallback: окремий файл для категорії
     return path.join(this.logDir, `${category}_${date}.log`);
   }
 
@@ -75,20 +81,19 @@ export class Logger {
     return base;
   }
 
-  // Write log to file
-  private writeToFile(category: LogCategory, entry: LogEntry) {
+  // Оновлений метод writeToFile
+  private writeToFile(level: LogLevel, category: LogCategory, entry: LogEntry) {
     try {
-      const logPath = this.getLogFilePath(category);
+      const logPath = this.getLogFilePathByLevelAndCategory(level, category);
       const logLine = this.formatLogEntry(entry) + '\n';
-      
       fs.appendFileSync(logPath, logLine);
     } catch (error) {
       console.error('Failed to write log to file:', error);
     }
   }
 
-  // Log method
-  private log(level: LogLevel, category: LogCategory, message: string, context?: Record<string, any>, request?: any) {
+  // Оновлений метод log
+  public log(level: LogLevel, category: LogCategory, message: string, context?: Record<string, any>, request?: any) {
     const entry: LogEntry = {
       timestamp: new Date().toISOString(),
       level,
@@ -101,8 +106,8 @@ export class Logger {
       userAgent: request?.headers?.['user-agent'],
     };
 
-    // Write to file
-    this.writeToFile(category, entry);
+    // Write to file (оновлений виклик)
+    this.writeToFile(level, category, entry);
 
     // Also log to console in development
     if (process.env.NODE_ENV === 'development') {
@@ -190,14 +195,17 @@ export class Logger {
 // Create global logger instance
 export const logger = new Logger();
 
+// Символ для зберігання startTime у FastifyRequest
+const kStartTime = Symbol('startTime');
+
 // Middleware for request logging
 export const requestLogger = (fastify: FastifyInstance) => {
   fastify.addHook('onRequest', async (request, reply) => {
-    request.startTime = Date.now();
+    (request as any)[kStartTime] = Date.now();
   });
 
   fastify.addHook('onResponse', async (request, reply) => {
-    const duration = Date.now() - request.startTime;
+    const duration = Date.now() - ((request as any)[kStartTime] || Date.now());
     logger.apiRequest(
       request.method,
       request.url,

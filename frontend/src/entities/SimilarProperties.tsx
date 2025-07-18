@@ -63,7 +63,8 @@ export default function SimilarProperties({ currentProperty }: SimilarProperties
           {
             id: '1',
             url: 'https://images.unsplash.com/photo-1484154218962-a197022b5858?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
-            thumbnail: 'https://images.unsplash.com/photo-1484154218962-a197022b5858?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
+            thumbnail:
+              'https://images.unsplash.com/photo-1484154218962-a197022b5858?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
             alt: 'Вітальня',
             order: 1,
           },
@@ -144,7 +145,8 @@ export default function SimilarProperties({ currentProperty }: SimilarProperties
           {
             id: '1',
             url: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
-            thumbnail: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
+            thumbnail:
+              'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
             alt: 'Вітальня',
             order: 1,
           },
@@ -225,7 +227,8 @@ export default function SimilarProperties({ currentProperty }: SimilarProperties
           {
             id: '1',
             url: 'https://images.unsplash.com/photo-1567767292278-a4f21aa2d36e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
-            thumbnail: 'https://images.unsplash.com/photo-1567767292278-a4f21aa2d36e?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
+            thumbnail:
+              'https://images.unsplash.com/photo-1567767292278-a4f21aa2d36e?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
             alt: 'Студія',
             order: 1,
           },
@@ -306,7 +309,8 @@ export default function SimilarProperties({ currentProperty }: SimilarProperties
           {
             id: '1',
             url: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
-            thumbnail: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
+            thumbnail:
+              'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
             alt: 'Вітальня',
             order: 1,
           },
@@ -336,14 +340,17 @@ export default function SimilarProperties({ currentProperty }: SimilarProperties
   ];
 
   // Фільтруємо схожі оголошення (той же тип, категорія, приблизно така ж ціна)
-  const filteredSimilarProperties = similarProperties.filter(property => {
-    return (
-      property.category === currentProperty.category &&
-      property.type === currentProperty.type &&
-      property.id !== currentProperty.id &&
-      Math.abs(property.pricing.price - currentProperty.pricing.price) <= currentProperty.pricing.price * 0.5
-    );
-  }).slice(0, 4);
+  const filteredSimilarProperties = similarProperties
+    .filter((property) => {
+      return (
+        property.category === currentProperty.category &&
+        property.type === currentProperty.type &&
+        property.id !== currentProperty.id &&
+        Math.abs(property.pricing.price - currentProperty.pricing.price) <=
+          currentProperty.pricing.price * 0.5
+      );
+    })
+    .slice(0, 4);
 
   if (filteredSimilarProperties.length === 0) {
     return null;
@@ -353,7 +360,7 @@ export default function SimilarProperties({ currentProperty }: SimilarProperties
     <div className="bg-white rounded-[20px] p-6 shadow-[0_8px_32px_rgba(0,0,0,0.08)]">
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-[20px] font-semibold text-[#222]">Схожі оголошення</h3>
-        <a 
+        <a
           href="/search"
           className="text-[#FF6B57] hover:text-[#ff3b1f] transition-colors text-[14px] font-medium"
         >
@@ -365,7 +372,7 @@ export default function SimilarProperties({ currentProperty }: SimilarProperties
         {filteredSimilarProperties.map((property) => (
           <div key={property.id} className="border-b border-[#F1F5F9] last:border-b-0">
             <div className="py-4 first:pt-0 last:pb-0">
-              <Link 
+              <Link
                 href={`/property/${property.id}`}
                 className="block hover:bg-[#F8FAFC] -mx-2 px-2 rounded-[12px] transition-colors"
               >
@@ -375,40 +382,42 @@ export default function SimilarProperties({ currentProperty }: SimilarProperties
                     alt={property.media.images[0]?.alt || property.title}
                     className="w-24 h-20 object-cover rounded-[12px] flex-shrink-0"
                   />
-                  
+
                   <div className="flex-1 min-w-0">
                     <div className="font-medium text-[16px] text-[#222] mb-1 line-clamp-1">
                       {property.title}
                     </div>
-                    
+
                     <div className="text-[#9CA3AF] text-[14px] mb-2">
                       {property.location.district}
                     </div>
-                    
+
                     <div className="flex items-center gap-4 text-[13px] text-[#374151] mb-2">
                       <span>{property.features.rooms} кім.</span>
                       <span>{property.features.totalArea} м²</span>
-                      <span>{property.features.floor}/{property.features.totalFloors} п</span>
+                      <span>
+                        {property.features.floor}/{property.features.totalFloors} п
+                      </span>
                     </div>
-                    
+
                     <div className="flex items-center justify-between">
                       <div className="font-bold text-[18px] text-[#222]">
                         {property.pricing.price.toLocaleString('uk-UA')} грн
-                        {property.category === 'rent' && <span className="text-[14px] text-[#9CA3AF]">/міс</span>}
+                        {property.category === 'rent' && (
+                          <span className="text-[14px] text-[#9CA3AF]">/міс</span>
+                        )}
                       </div>
-                      
+
                       <div className="flex items-center gap-1">
                         {property.realtor.isVerified && (
                           <div className="w-4 h-4 bg-[#22C55E] rounded-full flex items-center justify-center">
                             <svg width="10" height="10" fill="white" viewBox="0 0 24 24">
-                              <path d="M9 12l2 2 4-4"/>
+                              <path d="M9 12l2 2 4-4" />
                             </svg>
                           </div>
                         )}
                         {property.isPromoted && (
-                          <div className="text-[#FF6B57] text-[12px] font-medium">
-                            ТОП
-                          </div>
+                          <div className="text-[#FF6B57] text-[12px] font-medium">ТОП</div>
                         )}
                       </div>
                     </div>
@@ -427,11 +436,17 @@ export default function SimilarProperties({ currentProperty }: SimilarProperties
           className="w-full h-[48px] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#374151] rounded-[16px] flex items-center justify-center gap-2 transition-colors font-medium text-[16px] border border-[#E2E8F0]"
         >
           <svg width="18" height="18" fill="none" viewBox="0 0 24 24">
-            <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <path
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
           Знайти більше схожих оголошень
         </a>
       </div>
     </div>
   );
-} 
+}

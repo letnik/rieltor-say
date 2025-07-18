@@ -133,7 +133,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const login = async (data: LoginData) => {
     dispatch({ type: 'AUTH_START' });
     try {
+      console.log('Attempting login with:', data.email);
       const response = await api.auth.login(data.email, data.password);
+      console.log('Login response:', response);
       const authData = response.data as any;
       dispatch({
         type: 'AUTH_SUCCESS',
@@ -144,6 +146,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         },
       });
     } catch (error) {
+      console.error('Login error:', error);
       const authError: AuthError =
         error instanceof ApiException
           ? {

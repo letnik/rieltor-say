@@ -164,7 +164,7 @@ export const PriceRangeInput: React.FC<PriceRangeInputProps> = ({
                 />
               </div>
             </div>
-            
+
             <div className="flex gap-2 pt-2">
               <button
                 type="button"

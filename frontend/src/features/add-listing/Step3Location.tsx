@@ -21,17 +21,54 @@ const REGIONS = [
 const CITIES = {
   lviv: ['Львів', 'Дрогобич', 'Червоноград', 'Стрий', 'Самбір'],
   kyiv: ['Київ', 'Біла Церква', 'Бровари', 'Ірпінь', 'Васильків'],
-  kharkiv: ['Харків', 'Лозова', 'Ізюм', 'Куп\'янськ', 'Первомайський'],
+  kharkiv: ['Харків', 'Лозова', 'Ізюм', "Куп'янськ", 'Первомайський'],
   odesa: ['Одеса', 'Чорноморськ', 'Южне', 'Котовськ', 'Білгород-Дністровський'],
-  dnipro: ['Дніпро', 'Кривий Ріг', 'Кам\'янське', 'Нікополь', 'Павлоград'],
+  dnipro: ['Дніпро', 'Кривий Ріг', "Кам'янське", 'Нікополь', 'Павлоград'],
 };
 
 const DISTRICTS = {
-  'Львів': ['Галицький', 'Залізничний', 'Личаківський', 'Сихівський', 'Шевченківський', 'Франківський'],
-  'Київ': ['Голосіївський', 'Дарницький', 'Деснянський', 'Дніпровський', 'Оболонський', 'Печерський', 'Подільський', 'Святошинський', 'Солом\'янський', 'Шевченківський'],
-  'Харків': ['Київський', 'Московський', 'Новобаварський', 'Основ\'янський', 'Салтівський', 'Слобідський', 'Холодногірський', 'Червонозаводський', 'Шевченківський'],
-  'Одеса': ['Київський', 'Малиновський', 'Приморський', 'Суворовський'],
-  'Дніпро': ['Амур-Нижньодніпровський', 'Індустріальний', 'Новокодацький', 'Самарський', 'Соборний', 'Центральний', 'Чечелівський', 'Шевченківський'],
+  Львів: [
+    'Галицький',
+    'Залізничний',
+    'Личаківський',
+    'Сихівський',
+    'Шевченківський',
+    'Франківський',
+  ],
+  Київ: [
+    'Голосіївський',
+    'Дарницький',
+    'Деснянський',
+    'Дніпровський',
+    'Оболонський',
+    'Печерський',
+    'Подільський',
+    'Святошинський',
+    "Солом'янський",
+    'Шевченківський',
+  ],
+  Харків: [
+    'Київський',
+    'Московський',
+    'Новобаварський',
+    "Основ'янський",
+    'Салтівський',
+    'Слобідський',
+    'Холодногірський',
+    'Червонозаводський',
+    'Шевченківський',
+  ],
+  Одеса: ['Київський', 'Малиновський', 'Приморський', 'Суворовський'],
+  Дніпро: [
+    'Амур-Нижньодніпровський',
+    'Індустріальний',
+    'Новокодацький',
+    'Самарський',
+    'Соборний',
+    'Центральний',
+    'Чечелівський',
+    'Шевченківський',
+  ],
 };
 
 const CURRENCIES = [
@@ -48,7 +85,7 @@ export default function Step3Location({ data, onUpdate, onNext, onPrev }: Step3P
   const updateField = (field: keyof AddListingData, value: any) => {
     onUpdate({ [field]: value });
     if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: '' }));
+      setErrors((prev) => ({ ...prev, [field]: '' }));
     }
   };
 
@@ -92,26 +129,22 @@ export default function Step3Location({ data, onUpdate, onNext, onPrev }: Step3P
   };
 
   const availableCities = selectedRegion ? CITIES[selectedRegion as keyof typeof CITIES] || [] : [];
-  const availableDistricts = selectedCity ? DISTRICTS[selectedCity as keyof typeof DISTRICTS] || [] : [];
+  const availableDistricts = selectedCity
+    ? DISTRICTS[selectedCity as keyof typeof DISTRICTS] || []
+    : [];
 
   return (
     <div className="max-w-3xl mx-auto">
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
-          Розташування та ціна
-        </h2>
-        <p className="text-gray-600">
-          Вкажіть адресу та ціну вашого об'єкта
-        </p>
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">Розташування та ціна</h2>
+        <p className="text-gray-600">Вкажіть адресу та ціну вашого об'єкта</p>
       </div>
 
       <div className="space-y-8">
         {/* Регіон та місто */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-lg font-semibold text-gray-900 mb-4">
-              Область *
-            </label>
+            <label className="block text-lg font-semibold text-gray-900 mb-4">Область *</label>
             <select
               value={selectedRegion}
               onChange={(e) => handleRegionChange(e.target.value)}
@@ -127,9 +160,7 @@ export default function Step3Location({ data, onUpdate, onNext, onPrev }: Step3P
           </div>
 
           <div>
-            <label className="block text-lg font-semibold text-gray-900 mb-4">
-              Місто *
-            </label>
+            <label className="block text-lg font-semibold text-gray-900 mb-4">Місто *</label>
             <select
               value={data.city || ''}
               onChange={(e) => handleCityChange(e.target.value)}
@@ -150,9 +181,7 @@ export default function Step3Location({ data, onUpdate, onNext, onPrev }: Step3P
         {/* Район та адреса */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-lg font-semibold text-gray-900 mb-4">
-              Район *
-            </label>
+            <label className="block text-lg font-semibold text-gray-900 mb-4">Район *</label>
             <select
               value={data.district || ''}
               onChange={(e) => updateField('district', e.target.value)}
@@ -170,9 +199,7 @@ export default function Step3Location({ data, onUpdate, onNext, onPrev }: Step3P
           </div>
 
           <div>
-            <label className="block text-lg font-semibold text-gray-900 mb-4">
-              Адреса *
-            </label>
+            <label className="block text-lg font-semibold text-gray-900 mb-4">Адреса *</label>
             <input
               type="text"
               value={data.address || ''}
@@ -193,16 +220,16 @@ export default function Step3Location({ data, onUpdate, onNext, onPrev }: Step3P
             <div className="text-center text-gray-500">
               <div className="text-4xl mb-2">🗺️</div>
               <p>Інтерактивна карта буде тут</p>
-              <p className="text-sm mt-1">Координати: {data.coordinates?.lat?.toFixed(4)}, {data.coordinates?.lng?.toFixed(4)}</p>
+              <p className="text-sm mt-1">
+                Координати: {data.coordinates?.lat?.toFixed(4)}, {data.coordinates?.lng?.toFixed(4)}
+              </p>
             </div>
           </div>
         </div>
 
         {/* Опис */}
         <div>
-          <label className="block text-lg font-semibold text-gray-900 mb-4">
-            Опис об'єкта *
-          </label>
+          <label className="block text-lg font-semibold text-gray-900 mb-4">Опис об'єкта *</label>
           <textarea
             value={data.description || ''}
             onChange={(e) => updateField('description', e.target.value)}
@@ -219,12 +246,10 @@ export default function Step3Location({ data, onUpdate, onNext, onPrev }: Step3P
         {/* Ціна */}
         <div className="bg-gray-50 p-6 rounded-xl">
           <h3 className="text-lg font-semibold text-gray-900 mb-6">Ціна та умови</h3>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-lg font-semibold text-gray-900 mb-4">
-                Ціна * 
-              </label>
+              <label className="block text-lg font-semibold text-gray-900 mb-4">Ціна *</label>
               <div className="flex">
                 <input
                   type="number"
@@ -247,15 +272,11 @@ export default function Step3Location({ data, onUpdate, onNext, onPrev }: Step3P
                 </select>
               </div>
               {errors.price && <p className="text-red-500 text-sm mt-2">{errors.price}</p>}
-              {data.category === 'rent' && (
-                <p className="text-sm text-gray-500 mt-2">За місяць</p>
-              )}
+              {data.category === 'rent' && <p className="text-sm text-gray-500 mt-2">За місяць</p>}
             </div>
 
             <div>
-              <label className="block text-lg font-semibold text-gray-900 mb-4">
-                Комісія (%)
-              </label>
+              <label className="block text-lg font-semibold text-gray-900 mb-4">Комісія (%)</label>
               <input
                 type="number"
                 min="0"
@@ -273,9 +294,7 @@ export default function Step3Location({ data, onUpdate, onNext, onPrev }: Step3P
           {data.category === 'rent' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
               <div>
-                <label className="block text-lg font-semibold text-gray-900 mb-4">
-                  Застава
-                </label>
+                <label className="block text-lg font-semibold text-gray-900 mb-4">Застава</label>
                 <input
                   type="number"
                   min="0"
@@ -294,7 +313,9 @@ export default function Step3Location({ data, onUpdate, onNext, onPrev }: Step3P
                   type="number"
                   min="0"
                   value={data.utilitiesCost || ''}
-                  onChange={(e) => updateField('utilitiesCost', parseFloat(e.target.value) || undefined)}
+                  onChange={(e) =>
+                    updateField('utilitiesCost', parseFloat(e.target.value) || undefined)
+                  }
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
                   placeholder="3000"
                 />
@@ -333,4 +354,4 @@ export default function Step3Location({ data, onUpdate, onNext, onPrev }: Step3P
       </div>
     </div>
   );
-} 
+}

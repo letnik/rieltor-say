@@ -14,4 +14,4 @@ export default function PropertyList({ properties }: PropertyListProps) {
       ))}
     </div>
   );
-} 
+}

@@ -35,7 +35,7 @@ export default function AddListingForm() {
     // Початкові значення для кроку 4
     images: [],
     schedule: {
-      viewingSchedule: []
+      viewingSchedule: [],
     },
   });
 
@@ -68,13 +68,7 @@ export default function AddListingForm() {
   const renderCurrentStep = () => {
     switch (currentStep) {
       case 1:
-        return (
-          <Step1BasicInfo
-            data={formData}
-            onUpdate={updateFormData}
-            onNext={goToNextStep}
-          />
-        );
+        return <Step1BasicInfo data={formData} onUpdate={updateFormData} onNext={goToNextStep} />;
       case 2:
         return (
           <Step2Characteristics
@@ -121,38 +115,46 @@ export default function AddListingForm() {
                     step.id === currentStep
                       ? 'bg-brand-500 text-white'
                       : step.id < currentStep
-                      ? 'bg-green-500 text-white'
-                      : 'bg-gray-200 text-gray-500'
+                        ? 'bg-green-500 text-white'
+                        : 'bg-gray-200 text-gray-500'
                   }`}
                   onClick={() => goToStep(step.id)}
                 >
                   {step.id < currentStep ? (
                     <svg width="16" height="16" fill="none" viewBox="0 0 24 24">
-                      <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      <path
+                        d="M20 6L9 17l-5-5"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
                     </svg>
                   ) : (
                     step.id
                   )}
                 </div>
-                
+
                 {/* Step Info */}
                 <div className="mt-2 text-center">
-                  <div className={`text-sm font-medium ${
-                    step.id === currentStep ? 'text-brand-500' : 'text-gray-700'
-                  }`}>
+                  <div
+                    className={`text-sm font-medium ${
+                      step.id === currentStep ? 'text-brand-500' : 'text-gray-700'
+                    }`}
+                  >
                     {step.title}
                   </div>
-                  <div className="text-xs text-gray-500 mt-1">
-                    {step.description}
-                  </div>
+                  <div className="text-xs text-gray-500 mt-1">{step.description}</div>
                 </div>
               </div>
 
               {/* Progress Line */}
               {index < STEPS.length - 1 && (
-                <div className={`w-24 h-1 mx-4 mt-[-50px] ${
-                  step.id < currentStep ? 'bg-green-500' : 'bg-gray-200'
-                }`} />
+                <div
+                  className={`w-24 h-1 mx-4 mt-[-50px] ${
+                    step.id < currentStep ? 'bg-green-500' : 'bg-gray-200'
+                  }`}
+                />
               )}
             </div>
           ))}
@@ -160,9 +162,7 @@ export default function AddListingForm() {
       </div>
 
       {/* Current Step Content */}
-      <div className="p-8">
-        {renderCurrentStep()}
-      </div>
+      <div className="p-8">{renderCurrentStep()}</div>
     </div>
   );
-} 
+}

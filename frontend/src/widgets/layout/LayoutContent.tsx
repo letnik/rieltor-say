@@ -15,7 +15,7 @@ const LayoutContent: React.FC<LayoutContentProps> = ({ children }) => {
   const pathname = usePathname();
   const isPropertyDetails = pathname?.startsWith('/property/');
   const isSearchPage = pathname === '/search';
-  
+
   const {
     state: { activeSection, isSidebarOpen, isAuthenticated, user },
     setActiveSection,

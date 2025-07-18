@@ -12,9 +12,7 @@ export default function SettingsPage() {
           <h2 className="text-xl font-semibold text-gray-900 mb-4">Профіль</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Ім'я
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Ім'я</label>
               <input
                 type="text"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -22,9 +20,7 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Прізвище
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Прізвище</label>
               <input
                 type="text"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -32,9 +28,7 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Email
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
               <input
                 type="email"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -42,9 +36,7 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Телефон
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Телефон</label>
               <input
                 type="tel"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -88,7 +80,9 @@ export default function SettingsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-medium text-gray-900">Показувати контакти</h3>
-                <p className="text-sm text-gray-500">Дозволити іншим ріелторам бачити ваші контакти</p>
+                <p className="text-sm text-gray-500">
+                  Дозволити іншим ріелторам бачити ваші контакти
+                </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" className="sr-only peer" defaultChecked />
@@ -110,4 +104,4 @@ export default function SettingsPage() {
       </div>
     </div>
   );
-} 
+}

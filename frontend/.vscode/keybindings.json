@@ -23,4 +23,4 @@
     "command": "workbench.action.closeOtherEditors",
     "when": "!terminalFocus && !isMac"
   }
-] 
+]

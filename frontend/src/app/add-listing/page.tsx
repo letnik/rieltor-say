@@ -9,9 +9,7 @@ export default function AddListingPage() {
       <div className="max-w-4xl mx-auto py-8 px-4">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Додати оголошення
-          </h1>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Додати оголошення</h1>
           <p className="text-gray-600">
             Заповніть форму у 4 простих кроки, щоб опублікувати ваше оголошення
           </p>
@@ -24,4 +22,4 @@ export default function AddListingPage() {
       </div>
     </div>
   );
-} 
+}

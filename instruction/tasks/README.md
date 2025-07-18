@@ -1,195 +1,243 @@
-# 📋 Система управління завданнями проекту Rieltor Says
+# Rieltor Says - Task Management System
 
-Ця папка містить всю систему управління завданнями для проекту Rieltor Says.
+[![Tasks](https://img.shields.io/badge/Tasks-Managed-green.svg)](https://github.com/your-username/rieltor-says)
+[![Sprints](https://img.shields.io/badge/Sprints-Active-blue.svg)](https://github.com/your-username/rieltor-says)
+[![Progress](https://img.shields.io/badge/Progress-Tracked-orange.svg)](https://github.com/your-username/rieltor-says)
 
-## 📁 Структура файлів
+> Comprehensive task management system for the Rieltor Says project, including sprint planning, progress tracking, and workflow optimization.
 
-### 🎯 Основні файли для роботи
+## 📁 File Structure
 
-#### 1. **master_plan.md** - Загальний план та стратегія
-- Стратегія розвитку проекту
-- Пріоритети та залежності
-- Критерії готовності MVP
-- Метрики успіху
+### 🎯 Core Working Files
 
-#### 2. **task_index.md** - Індекс всіх завдань
-- Загальний огляд всіх завдань
-- Залежності між компонентами
-- Статистика прогресу
-- Блокувальні завдання
+#### 1. **master_plan.md** - Overall Plan and Strategy
+- Project development strategy
+- Priorities and dependencies
+- MVP readiness criteria
+- Success metrics
 
-#### 3. **progress_dashboard.md** - Dashboard прогресу
-- Поточний статус проекту
-- Метрики по компонентах
-- Спринти та їх прогрес
-- Блокувальні завдання
+#### 2. **task_index.md** - Task Index
+- Overview of all tasks
+- Component dependencies
+- Progress statistics
+- Blocking tasks
 
-#### 4. **quick_reference.md** - Швидкий довідник
-- Як працювати з тасками
-- Процес роботи
-- Швидкі команди
-- Правила роботи
+#### 3. **progress_dashboard.md** - Progress Dashboard
+- Current project status
+- Component metrics
+- Sprint progress
+- Blocking tasks
 
-### 🔧 Детальні файли завдань
+#### 4. **quick_reference.md** - Quick Reference
+- How to work with tasks
+- Work process
+- Quick commands
+- Work rules
 
-#### 5. **core_tasks.md** - Основні завдання
-- База даних (DB-001 до DB-023)
-- Бекенд (BE-001 до BE-046)
-- Фронтенд (FE-001 до FE-058)
+### 🔧 Detailed Task Files
 
-#### 6. **integration_tasks.md** - API та тестування
-- API інтеграція (API-001 до API-028)
-- Тестування (TEST-001 до TEST-032)
+#### 5. **core_tasks.md** - Core Tasks
+- Database (DB-001 to DB-023)
+- Backend (BE-001 to BE-046)
+- Frontend (FE-001 to FE-058)
 
-#### 7. **optimization_tasks.md** - SEO та оптимізація
-- SEO оптимізація (SEO-001 до SEO-028)
-- Продуктивність та масштабування
+#### 6. **integration_tasks.md** - API and Testing
+- API Integration (API-001 to API-028)
+- Testing (TEST-001 to TEST-032)
 
-#### 8. **WORKFLOW_INSTRUCTIONS.md** - Інструкції роботи
-- Процес роботи з тасками
-- Правила та рекомендації
-- Типові помилки та їх вирішення
+#### 7. **optimization_tasks.md** - SEO and Optimization
+- SEO Optimization (SEO-001 to SEO-028)
+- Performance and Scaling
 
-### 🚀 Спринти
+#### 8. **WORKFLOW_INSTRUCTIONS.md** - Work Instructions
+- Task workflow process
+- Rules and recommendations
+- Common errors and solutions
 
-#### Папка **sprints/**
-- **sprint_1_critical_api.md** - Спринт 1: Критичні API Routes
-- **sprint_2_frontend_pages.md** - Спринт 2: Критичні Фронтенд Сторінки
-- **sprint_3_integration_testing.md** - Спринт 3: Інтеграція та Тестування
-- **README.md** - Опис спринтів та їх структури
+### 🚀 Sprints
 
-## 🎯 Як працювати з тасками
+#### **sprints/** Folder
+- **sprint_1_critical_api.md** - Sprint 1: Critical API Routes
+- **sprint_2_frontend_pages.md** - Sprint 2: Critical Frontend Pages
+- **sprint_3_integration_testing.md** - Sprint 3: Integration and Testing
+- **README.md** - Sprint description and structure
 
-### Крок 1: Оцінка поточного стану
-1. **Перевірте dashboard** `progress_dashboard.md` для загального статусу
-2. **Вивчіть блокувальні завдання** в `task_index.md`
-3. **Визначте наступний крок** з `master_plan.md`
+## 🎯 How to Work with Tasks
 
-### Крок 2: Вибір завдань
-1. **Почніть з блокувальних** - BE-009 до BE-013 (API routes)
-2. **Працюйте паралельно** над незалежними компонентами
-3. **Фокусуйтесь на MVP** - критичні завдання мають пріоритет
+### Step 1: Assess Current State
+1. **Check dashboard** `progress_dashboard.md` for overall status
+2. **Study blocking tasks** in `task_index.md`
+3. **Determine next step** from `master_plan.md`
 
-### Крок 3: Виконання
-1. **Виберіть один файл** для роботи (core_tasks.md, integration_tasks.md, або optimization_tasks.md)
-2. **Виконайте завдання** згідно з описом
-3. **Оновіть статус** в файлі завдання
-4. **Синхронізуйте** з dashboard
+### Step 2: Task Selection
+1. **Start with blocking tasks** - BE-009 to BE-013 (API routes)
+2. **Work in parallel** on independent components
+3. **Focus on MVP** - critical tasks have priority
 
-### Крок 4: Контроль
-1. **Перевірте вплив** на інші компоненти
-2. **Оновіть метрики** в dashboard
-3. **Плануйте наступний крок**
+### Step 3: Execution
+1. **Choose one file** for work (core_tasks.md, integration_tasks.md, or optimization_tasks.md)
+2. **Execute task** according to description
+3. **Update status** in task file
+4. **Synchronize** with dashboard
 
-## 🚨 Критичні завдання (MVP)
+### Step 4: Control
+1. **Check impact** on other components
+2. **Update metrics** in dashboard
+3. **Plan next step**
 
-### Блокувальні (потрібно виконати першими)
-1. **BE-009 до BE-013** - Створення API routes
-2. **FE-009 до FE-013** - Створення основних сторінок
-3. **API-001 до API-008** - Error handling
+## 🚨 Critical Tasks (MVP)
 
-### Основні функції MVP
-1. **BE-014 до BE-021** - CRUD операції
-2. **FE-014 до FE-017** - Система ролей
-3. **TEST-001 до TEST-012** - Базове тестування
+### Blocking (need to be completed first)
+1. **BE-009 to BE-013** - Create API routes
+2. **FE-009 to FE-013** - Create main pages
+3. **API-001 to API-008** - Error handling
 
-## 📊 Поточний прогрес
+### Core MVP Functions
+1. **BE-014 to BE-021** - CRUD operations
+2. **FE-014 to FE-017** - Role system
+3. **TEST-001 to TEST-012** - Basic testing
 
-### Статистика завдань
-- **Всього завдань:** 215
-- **Виконано:** 25 (12%)
-- **В процесі:** 0 (0%)
-- **Очікує:** 190 (88%)
+## 📊 Current Progress
 
-### Прогрес по компонентах
-- **База даних:** 23/23 ✅ (100%)
-- **Бекенд:** 8/46 🟡 (17%)
-- **Фронтенд:** 2/58 🔴 (3%)
-- **API Інтеграція:** 0/28 🔴 (0%)
-- **Тестування:** 0/32 🔴 (0%)
+### Task Statistics
+- **Total Tasks:** 215
+- **Completed:** 25 (12%)
+- **In Progress:** 0 (0%)
+- **Pending:** 190 (88%)
+
+### Progress by Components
+- **Database:** 23/23 ✅ (100%)
+- **Backend:** 8/46 🟡 (17%)
+- **Frontend:** 2/58 🔴 (3%)
+- **API Integration:** 0/28 🔴 (0%)
+- **Testing:** 0/32 🔴 (0%)
 - **SEO:** 0/28 🔴 (0%)
 
-## 🔗 Залежності між завданнями
+## 🔗 Task Dependencies
 
-### Блокувальні залежності (виконати першими)
+### Blocking Dependencies (complete first)
 ```
-База даних (100% готово) ✅
+Database (100% ready) ✅
     ↓
-Бекенд API Routes (BE-009 до BE-013) 🔴
+Backend API Routes (BE-009 to BE-013) 🔴
     ↓
-Фронтенд сторінки (FE-009 до FE-013) 🔴
+Frontend Pages (FE-009 to FE-013) 🔴
     ↓
-CRUD операції (BE-014 до BE-021) 🔴
+CRUD Operations (BE-014 to BE-021) 🔴
     ↓
-Система ролей (BE-022 до BE-025, FE-014 до FE-017) 🔴
+Role System (BE-022 to BE-025, FE-014 to FE-017) 🔴
 ```
 
-### Паралельні завдання (можна виконувати одночасно)
-- **API Інтеграція** (API-001 до API-008) - паралельно з бекендом
-- **Тестування** (TEST-001 до TEST-012) - паралельно з розробкою
-- **SEO** (SEO-001 до SEO-011) - паралельно з фронтендом
+### Parallel Tasks (can be executed simultaneously)
+- **API Integration** (API-001 to API-008) - parallel with backend
+- **Testing** (TEST-001 to TEST-012) - parallel with development
+- **SEO** (SEO-001 to SEO-011) - parallel with frontend
 
-## ⚡ Швидкі команди
+## ⚡ Quick Commands
 
-### Для перевірки статусу
+### For Status Check
 ```bash
-# Перевірити загальний прогрес
+# Check overall progress
 cat instruction/tasks/progress_dashboard.md
 
-# Перевірити блокувальні завдання
-grep "Блокувальні" instruction/tasks/task_index.md
+# Check blocking tasks
+grep "Blocking" instruction/tasks/task_index.md
 
-# Перевірити пріоритети
-grep "Критичні" instruction/tasks/master_plan.md
+# Check priorities
+grep "Critical" instruction/tasks/master_plan.md
 ```
 
-### Для знаходження завдань
+### For Finding Tasks
 ```bash
-# Знайти критичні завдання
+# Find critical tasks
 grep "BE-009\|BE-010\|BE-011\|BE-012\|BE-013" instruction/tasks/core_tasks.md
 
-# Знайти фронтенд завдання
+# Find frontend tasks
 grep "FE-009\|FE-010\|FE-011\|FE-012\|FE-013" instruction/tasks/core_tasks.md
 
-# Перевірити статус MVP
-grep "MVP готовність" instruction/tasks/progress_dashboard.md
+# Check MVP status
+grep "MVP readiness" instruction/tasks/progress_dashboard.md
 ```
 
-## 📝 Правила роботи
+## 📝 Work Rules
 
-### Обов'язкові дії
-1. **Завжди перевіряйте індекс** перед початком роботи
-2. **Оновлюйте статуси** після виконання завдань
-3. **Синхронізуйте зміни** між пов'язаними файлами
-4. **Перевіряйте блокувальні завдання** перед новими етапами
+### Required Actions
+1. **Always check index** before starting work
+2. **Update statuses** after completing tasks
+3. **Synchronize changes** between related files
+4. **Check blocking tasks** before new stages
 
-### Рекомендації
-1. **Почніть з блокувальних завдань** для швидшого прогресу
-2. **Працюйте паралельно** над незалежними компонентами
-3. **Регулярно оновлюйте dashboard** для відстеження прогресу
-4. **Консультуйтесь з архітектурними документами** при необхідності
+### Recommendations
+1. **Start with blocking tasks** for faster progress
+2. **Work in parallel** on independent components
+3. **Regularly update dashboard** for progress tracking
+4. **Consult architectural documents** when necessary
 
-## 🎯 Наступні кроки
+## 🎯 Next Steps
 
-### Тиждень 1-2: Спринт 1 - Бекенд API
-1. **BE-009** - Створити auth routes
-2. **BE-010** - Створити property routes
-3. **BE-011** - Створити announcement routes
-4. **BE-012** - Створити user routes
-5. **BE-013** - Створити search routes
+### Week 1-2: Sprint 1 - Backend API
+1. **BE-009** - Create auth routes
+2. **BE-010** - Create property routes
+3. **BE-011** - Create announcement routes
+4. **BE-012** - Create user routes
+5. **BE-013** - Create search routes
 
-### Тиждень 3-4: Спринт 2 - Фронтенд сторінки
-1. **FE-009** - Створити сторінку реєстрації/логіну
-2. **FE-010** - Створити головну сторінку з пошуком
-3. **FE-011** - Створити сторінку об'єкта нерухомості
-4. **FE-012** - Створити сторінку створення оголошення
-5. **FE-013** - Створити профіль користувача
+### Week 3-4: Sprint 2 - Frontend Pages
+1. **FE-009** - Create registration/login page
+2. **FE-010** - Create home page with search
+3. **FE-011** - Create property page
+4. **FE-012** - Create announcement creation page
+5. **FE-013** - Create user profile
 
-### Тиждень 5-6: Спринт 3 - Інтеграція та тестування
-1. **API-001 до API-016** - API інтеграція
-2. **TEST-001 до TEST-012** - Базове тестування
-3. **SEO-001 до SEO-011** - Базова SEO оптимізація
+### Week 5-6: Sprint 3 - Integration and Testing
+1. **API-001 to API-016** - API integration
+2. **TEST-001 to TEST-012** - Basic testing
+3. **SEO-001 to SEO-011** - Basic SEO optimization
+
+## 🛠️ Task Management Features
+
+### Progress Tracking
+- **Real-time updates** - Live progress tracking
+- **Metrics dashboard** - Visual progress representation
+- **Dependency tracking** - Automatic dependency management
+- **Sprint planning** - Organized sprint documentation
+
+### Quality Control
+- **Automated testing** - Automatic test execution
+- **Code review** - Peer review process
+- **Documentation** - Comprehensive task documentation
+- **Validation** - Task completion validation
+
+### Workflow Optimization
+- **Parallel execution** - Independent task execution
+- **Resource allocation** - Optimal resource distribution
+- **Risk management** - Proactive risk identification
+- **Communication** - Team collaboration tools
+
+## 🤝 Contributing
+
+### Adding New Tasks
+1. **Follow format** - Use standard task format
+2. **Specify dependencies** - List all prerequisites
+3. **Estimate time** - Provide realistic time estimates
+4. **Set priority** - Assign appropriate priority level
+
+### Task Review Process
+1. **Self-review** - Check your own task definitions
+2. **Team review** - Get feedback from team
+3. **Architecture review** - Validate with architecture docs
+4. **Final approval** - Get final sign-off
+
+## 📄 License
+
+This documentation is part of the Rieltor Says project and follows the same licensing terms.
+
+## 🆘 Support
+
+- **Task Issues**: [GitHub Issues](https://github.com/your-username/rieltor-says/issues)
+- **Workflow Questions**: [WORKFLOW_INSTRUCTIONS.md](./WORKFLOW_INSTRUCTIONS.md)
+- **Progress Dashboard**: [progress_dashboard.md](./progress_dashboard.md)
 
 ---
 
-**Готові до початку роботи!** 🚀 
+**Ready to start work!** 🚀 

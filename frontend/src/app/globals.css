@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* Leaflet карта стилі */
 @import 'leaflet/dist/leaflet.css';

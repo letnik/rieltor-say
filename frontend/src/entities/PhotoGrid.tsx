@@ -41,7 +41,7 @@ export default function PhotoGrid({ images }: PhotoGridProps) {
 
   const handleKeyDown = (e: KeyboardEvent) => {
     if (!isSliderOpen) return;
-    
+
     if (e.key === 'ArrowLeft') {
       handlePrevImage();
     } else if (e.key === 'ArrowRight') {
@@ -69,9 +69,9 @@ export default function PhotoGrid({ images }: PhotoGridProps) {
   return (
     <div className="h-full overflow-hidden bg-white flex flex-col">
       {/* Сітка фотографій як на дизайні */}
-      
+
       {/* Головне велике фото зверху - займає половину висоти */}
-      <div 
+      <div
         className="h-1/2 relative overflow-hidden cursor-pointer group"
         onClick={() => openSlider(0)}
       >
@@ -81,11 +81,17 @@ export default function PhotoGrid({ images }: PhotoGridProps) {
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
-        
+
         {/* Іконка збільшення */}
         <div className="absolute top-4 right-4 w-8 h-8 bg-black/50 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
           <svg width="16" height="16" fill="none" viewBox="0 0 24 24">
-            <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M8 21H5a2 2 0 0 0-2-2v-3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <path
+              d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M8 21H5a2 2 0 0 0-2-2v-3"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </div>
       </div>
@@ -98,7 +104,7 @@ export default function PhotoGrid({ images }: PhotoGridProps) {
           const remainingCount = images.length - 4;
 
           return (
-            <div 
+            <div
               key={image.id}
               className="flex-1 h-full relative overflow-hidden cursor-pointer group"
               onClick={() => openSlider(actualIndex)}
@@ -109,20 +115,24 @@ export default function PhotoGrid({ images }: PhotoGridProps) {
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
-              
+
               {/* Лічильник додаткових фото на останньому зображенні */}
               {isLast && remainingCount > 0 && (
                 <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                  <span className="text-white text-lg font-semibold">
-                    +{remainingCount}
-                  </span>
+                  <span className="text-white text-lg font-semibold">+{remainingCount}</span>
                 </div>
               )}
 
               {/* Іконка збільшення */}
               <div className="absolute top-2 right-2 w-6 h-6 bg-black/50 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <svg width="12" height="12" fill="none" viewBox="0 0 24 24">
-                  <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M8 21H5a2 2 0 0 0-2-2v-3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path
+                    d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M8 21H5a2 2 0 0 0-2-2v-3"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </div>
             </div>
@@ -132,7 +142,7 @@ export default function PhotoGrid({ images }: PhotoGridProps) {
 
       {/* Попап-слайдер */}
       {isSliderOpen && (
-        <div 
+        <div
           className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center"
           onClick={closeSlider}
         >
@@ -157,7 +167,13 @@ export default function PhotoGrid({ images }: PhotoGridProps) {
                     className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-black/50 text-white rounded-full flex items-center justify-center hover:bg-black/70 transition-colors"
                   >
                     <svg width="24" height="24" fill="none" viewBox="0 0 24 24">
-                      <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      <path
+                        d="M15 18l-6-6 6-6"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
                     </svg>
                   </button>
                   <button
@@ -168,7 +184,13 @@ export default function PhotoGrid({ images }: PhotoGridProps) {
                     className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-black/50 text-white rounded-full flex items-center justify-center hover:bg-black/70 transition-colors"
                   >
                     <svg width="24" height="24" fill="none" viewBox="0 0 24 24">
-                      <path d="M9 18l6-6-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      <path
+                        d="M9 18l6-6-6-6"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
                     </svg>
                   </button>
                 </>
@@ -180,7 +202,13 @@ export default function PhotoGrid({ images }: PhotoGridProps) {
                 className="absolute top-4 right-4 w-10 h-10 bg-black/50 text-white rounded-full flex items-center justify-center hover:bg-black/70 transition-colors"
               >
                 <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
-                  <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path
+                    d="M18 6L6 18M6 6l12 12"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </button>
 
@@ -209,11 +237,7 @@ export default function PhotoGrid({ images }: PhotoGridProps) {
                           : 'border-white/30 hover:border-white/60'
                       }`}
                     >
-                      <img
-                        src={image.url}
-                        alt={image.alt}
-                        className="w-full h-full object-cover"
-                      />
+                      <img src={image.url} alt={image.alt} className="w-full h-full object-cover" />
                     </button>
                   ))}
                 </div>
@@ -224,4 +248,4 @@ export default function PhotoGrid({ images }: PhotoGridProps) {
       )}
     </div>
   );
-} 
+}

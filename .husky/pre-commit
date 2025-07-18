@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "🧪 Running tests before commit..."
+
+# Frontend tests
+echo "Testing frontend..."
+cd frontend && npm test -- --passWithNoTests
+
+# Backend tests  
+echo "Testing backend..."
+cd ../backend && npm test -- --run
+
+echo "✅ All tests passed!" 

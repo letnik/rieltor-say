@@ -1,6 +1,7 @@
 'use client';
 
 import React, { Component, ReactNode } from 'react';
+import { logFrontend } from '../logger';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -32,16 +33,11 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    this.setState({
-      error,
-      errorInfo,
-    });
-
-    // Log error to external service
-    console.error('ErrorBoundary caught an error:', error, errorInfo);
-
-    // Call onError callback if provided
-    this.props.onError?.(error, errorInfo);
+    // Логування у файл та консоль
+    logFrontend('error', 'ui', error.message, { errorInfo });
+    if (this.props.onError) {
+      this.props.onError(error, errorInfo);
+    }
   }
 
   handleRetry = () => {

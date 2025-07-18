@@ -10,10 +10,7 @@ interface SearchFormProps {
   defaultFilters?: Partial<SearchFilters>;
 }
 
-const SearchForm: React.FC<SearchFormProps> = ({ 
-  onFiltersChange, 
-  defaultFilters 
-}) => {
+const SearchForm: React.FC<SearchFormProps> = ({ onFiltersChange, defaultFilters }) => {
   const router = useRouter();
   const {
     state: { activeSection, searchQuery, isLoading },
@@ -27,12 +24,12 @@ const SearchForm: React.FC<SearchFormProps> = ({
   const [localQuery, setLocalQuery] = useState(searchQuery);
   const [selectedRentTypes, setSelectedRentTypes] = useState<string[]>(['long_term', 'short_term']);
   const [selectedPropertyType, setSelectedPropertyType] = useState<string>(
-    defaultFilters?.type?.[0] || ''
+    defaultFilters?.type?.[0] || '',
   );
   const [priceFrom, setPriceFrom] = useState<number | undefined>(defaultFilters?.priceFrom);
   const [priceTo, setPriceTo] = useState<number | undefined>(defaultFilters?.priceTo);
   const [selectedRooms, setSelectedRooms] = useState<number[]>(defaultFilters?.rooms || []);
-  
+
   // Initialize activeSection from defaultFilters
   useEffect(() => {
     if (defaultFilters?.category && defaultFilters.category !== activeSection) {
@@ -62,12 +59,12 @@ const SearchForm: React.FC<SearchFormProps> = ({
   const performSearch = useCallback(async () => {
     // Перенаправляємо на сторінку пошуку з параметрами
     const params = new URLSearchParams();
-    
+
     // Map our UI to API parameters
     if (selectedPropertyType) {
       params.append('propertyType', selectedPropertyType.toUpperCase());
     }
-    
+
     if (activeSection === 'rent') {
       params.append('category', 'rent');
     } else if (activeSection === 'sale') {
@@ -75,10 +72,10 @@ const SearchForm: React.FC<SearchFormProps> = ({
     } else if (activeSection === 'commercial') {
       params.append('category', 'commercial');
     }
-    
+
     if (priceFrom) params.append('priceFrom', priceFrom.toString());
     if (priceTo) params.append('priceTo', priceTo.toString());
-    
+
     // Переходимо на сторінку пошуку з параметрами
     router.push(`/search?${params.toString()}`);
   }, [router, selectedPropertyType, activeSection, priceFrom, priceTo]);
@@ -107,7 +104,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
         return 'Ціна не вказана';
       }
     }
-    
+
     const price = new Intl.NumberFormat('uk-UA').format(priceInfo.price);
     return `${price} ${priceInfo.currency}`;
   };
@@ -115,10 +112,10 @@ const SearchForm: React.FC<SearchFormProps> = ({
   // Get property type text
   const getPropertyTypeText = (type: string) => {
     const types: Record<string, string> = {
-      'APARTMENT': 'Квартира',
-      'HOUSE': 'Будинок',
-      'ROOM': 'Кімната',
-      'COMMERCIAL': 'Комерція',
+      APARTMENT: 'Квартира',
+      HOUSE: 'Будинок',
+      ROOM: 'Кімната',
+      COMMERCIAL: 'Комерція',
     };
     return types[type] || type;
   };
@@ -126,10 +123,10 @@ const SearchForm: React.FC<SearchFormProps> = ({
   // Get deal type text
   const getDealTypeText = (type: string) => {
     const types: Record<string, string> = {
-      'RENT_LONG': 'Довготривала оренда',
-      'RENT_SHORT': 'Короткотривала оренда',
-      'RENT_DAILY': 'Подобова оренда',
-      'SALE': 'Продаж',
+      RENT_LONG: 'Довготривала оренда',
+      RENT_SHORT: 'Короткотривала оренда',
+      RENT_DAILY: 'Подобова оренда',
+      SALE: 'Продаж',
     };
     return types[type] || type;
   };
@@ -175,9 +172,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {/* Property Type */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Тип нерухомості
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Тип нерухомості</label>
             <select
               value={selectedPropertyType}
               onChange={(e) => setSelectedPropertyType(e.target.value)}
@@ -193,9 +188,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
 
           {/* Price From */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Ціна від
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Ціна від</label>
             <input
               type="number"
               value={priceFrom || ''}
@@ -207,9 +200,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
 
           {/* Price To */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Ціна до
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Ціна до</label>
             <input
               type="number"
               value={priceTo || ''}

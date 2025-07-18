@@ -32,21 +32,16 @@ export default function LeafletMap({ properties }: LeafletMapProps) {
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       />
-      
+
       {properties.map((property) => (
         <Marker
           key={property.id}
-          position={[
-            property.location.coordinates.lat,
-            property.location.coordinates.lng,
-          ]}
+          position={[property.location.coordinates.lat, property.location.coordinates.lng]}
         >
           <Popup>
             <div className="p-2">
               <h3 className="font-semibold text-sm mb-1">{property.title}</h3>
-              <p className="text-xs text-gray-600 mb-1">
-                {property.location.district}
-              </p>
+              <p className="text-xs text-gray-600 mb-1">{property.location.district}</p>
               <p className="text-sm font-bold text-orange-600">
                 {property.pricing.price.toLocaleString('uk-UA')} грн
               </p>
@@ -59,4 +54,4 @@ export default function LeafletMap({ properties }: LeafletMapProps) {
       ))}
     </MapContainer>
   );
-} 
+}

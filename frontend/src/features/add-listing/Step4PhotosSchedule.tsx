@@ -15,14 +15,24 @@ const WEEKDAYS = [
   { id: 'tuesday', label: 'Вівторок', short: 'Вт' },
   { id: 'wednesday', label: 'Середа', short: 'Ср' },
   { id: 'thursday', label: 'Четвер', short: 'Чт' },
-  { id: 'friday', label: 'П\'ятниця', short: 'Пт' },
+  { id: 'friday', label: "П'ятниця", short: 'Пт' },
   { id: 'saturday', label: 'Субота', short: 'Сб' },
   { id: 'sunday', label: 'Неділя', short: 'Нд' },
 ];
 
 const TIME_SLOTS = [
-  '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', 
-  '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'
+  '09:00',
+  '10:00',
+  '11:00',
+  '12:00',
+  '13:00',
+  '14:00',
+  '15:00',
+  '16:00',
+  '17:00',
+  '18:00',
+  '19:00',
+  '20:00',
 ];
 
 export default function Step4PhotosSchedule({ data, onUpdate, onSubmit, onPrev }: Step4Props) {
@@ -34,32 +44,35 @@ export default function Step4PhotosSchedule({ data, onUpdate, onSubmit, onPrev }
   const updateField = (field: keyof AddListingData, value: any) => {
     onUpdate({ [field]: value });
     if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: '' }));
+      setErrors((prev) => ({ ...prev, [field]: '' }));
     }
   };
 
   // Обробка файлів
-  const handleFiles = useCallback((files: FileList) => {
-    const validFiles: File[] = [];
-    const newPreviews: string[] = [];
+  const handleFiles = useCallback(
+    (files: FileList) => {
+      const validFiles: File[] = [];
+      const newPreviews: string[] = [];
 
-    Array.from(files).forEach((file) => {
-      if (file.type.startsWith('image/')) {
-        validFiles.push(file);
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          newPreviews.push(e.target?.result as string);
-          if (newPreviews.length === validFiles.length) {
-            setPreviewImages(prev => [...prev, ...newPreviews]);
-          }
-        };
-        reader.readAsDataURL(file);
-      }
-    });
+      Array.from(files).forEach((file) => {
+        if (file.type.startsWith('image/')) {
+          validFiles.push(file);
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            newPreviews.push(e.target?.result as string);
+            if (newPreviews.length === validFiles.length) {
+              setPreviewImages((prev) => [...prev, ...newPreviews]);
+            }
+          };
+          reader.readAsDataURL(file);
+        }
+      });
 
-    const currentImages = data.images || [];
-    updateField('images', [...currentImages, ...validFiles]);
-  }, [data.images, updateField]);
+      const currentImages = data.images || [];
+      updateField('images', [...currentImages, ...validFiles]);
+    },
+    [data.images, updateField],
+  );
 
   // Drag & Drop
   const handleDrag = useCallback((e: React.DragEvent) => {
@@ -72,22 +85,25 @@ export default function Step4PhotosSchedule({ data, onUpdate, onSubmit, onPrev }
     }
   }, []);
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-    
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFiles(e.dataTransfer.files);
-    }
-  }, [handleFiles]);
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setDragActive(false);
+
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFiles(e.dataTransfer.files);
+      }
+    },
+    [handleFiles],
+  );
 
   // Видалення фото
   const removeImage = (index: number) => {
     const currentImages = data.images || [];
     const newImages = currentImages.filter((_, i) => i !== index);
     updateField('images', newImages);
-    
+
     const newPreviews = previewImages.filter((_, i) => i !== index);
     setPreviewImages(newPreviews);
   };
@@ -107,41 +123,47 @@ export default function Step4PhotosSchedule({ data, onUpdate, onSubmit, onPrev }
   };
 
   // Розклад показів
-  const updateSchedule = (day: string, timeSlots: { start: string; end: string; available: boolean }[]) => {
+  const updateSchedule = (
+    day: string,
+    timeSlots: { start: string; end: string; available: boolean }[],
+  ) => {
     const currentSchedule = data.schedule?.viewingSchedule || [];
-    const updatedSchedule = currentSchedule.filter(item => item.day !== day);
-    
+    const updatedSchedule = currentSchedule.filter((item) => item.day !== day);
+
     if (timeSlots.length > 0) {
       updatedSchedule.push({ day, timeSlots });
     }
 
     updateField('schedule', {
       ...data.schedule,
-      viewingSchedule: updatedSchedule
+      viewingSchedule: updatedSchedule,
     });
   };
 
   const toggleTimeSlot = (day: string, time: string) => {
     const currentSchedule = data.schedule?.viewingSchedule || [];
-    const daySchedule = currentSchedule.find(item => item.day === day);
-    
+    const daySchedule = currentSchedule.find((item) => item.day === day);
+
     if (!daySchedule) {
       updateSchedule(day, [{ start: time, end: time, available: true }]);
     } else {
-      const existingSlot = daySchedule.timeSlots.find(slot => slot.start === time);
+      const existingSlot = daySchedule.timeSlots.find((slot) => slot.start === time);
       if (existingSlot) {
-        const newTimeSlots = daySchedule.timeSlots.filter(slot => slot.start !== time);
+        const newTimeSlots = daySchedule.timeSlots.filter((slot) => slot.start !== time);
         updateSchedule(day, newTimeSlots);
       } else {
-        const newTimeSlots = [...daySchedule.timeSlots, { start: time, end: time, available: true }];
+        const newTimeSlots = [
+          ...daySchedule.timeSlots,
+          { start: time, end: time, available: true },
+        ];
         updateSchedule(day, newTimeSlots);
       }
     }
   };
 
   const isTimeSlotSelected = (day: string, time: string) => {
-    const daySchedule = data.schedule?.viewingSchedule?.find(item => item.day === day);
-    return daySchedule?.timeSlots.some(slot => slot.start === time) || false;
+    const daySchedule = data.schedule?.viewingSchedule?.find((item) => item.day === day);
+    return daySchedule?.timeSlots.some((slot) => slot.start === time) || false;
   };
 
   const validateForm = () => {
@@ -151,10 +173,10 @@ export default function Step4PhotosSchedule({ data, onUpdate, onSubmit, onPrev }
       newErrors.images = 'Додайте хоча б одне фото';
     }
 
-    const hasSchedule = data.schedule?.viewingSchedule?.some(day => 
-      day.timeSlots && day.timeSlots.length > 0
+    const hasSchedule = data.schedule?.viewingSchedule?.some(
+      (day) => day.timeSlots && day.timeSlots.length > 0,
     );
-    
+
     if (!hasSchedule) {
       newErrors.schedule = 'Виберіть хоча б один час для показів';
     }
@@ -172,27 +194,19 @@ export default function Step4PhotosSchedule({ data, onUpdate, onSubmit, onPrev }
   return (
     <div className="max-w-4xl mx-auto">
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
-          Фото та розклад показів
-        </h2>
-        <p className="text-gray-600">
-          Завантажте фотографії та налаштуйте розклад показів
-        </p>
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">Фото та розклад показів</h2>
+        <p className="text-gray-600">Завантажте фотографії та налаштуйте розклад показів</p>
       </div>
 
       <div className="space-y-8">
         {/* Завантаження фотографій */}
         <div>
-          <label className="block text-lg font-semibold text-gray-900 mb-4">
-            Фотографії *
-          </label>
-          
+          <label className="block text-lg font-semibold text-gray-900 mb-4">Фотографії *</label>
+
           {/* Drag & Drop зона */}
           <div
             className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-all ${
-              dragActive 
-                ? 'border-brand-500 bg-brand-50' 
-                : 'border-gray-300 hover:border-gray-400'
+              dragActive ? 'border-brand-500 bg-brand-50' : 'border-gray-300 hover:border-gray-400'
             }`}
             onDragEnter={handleDrag}
             onDragLeave={handleDrag}
@@ -207,7 +221,7 @@ export default function Step4PhotosSchedule({ data, onUpdate, onSubmit, onPrev }
               onChange={(e) => e.target.files && handleFiles(e.target.files)}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
-            
+
             <div className="text-6xl mb-4">📷</div>
             <h3 className="text-lg font-semibold text-gray-900 mb-2">
               Перетягніть фото сюди або натисніть для вибору
@@ -223,7 +237,7 @@ export default function Step4PhotosSchedule({ data, onUpdate, onSubmit, onPrev }
               Вибрати файли
             </button>
           </div>
-          
+
           {errors.images && <p className="text-red-500 text-sm mt-2">{errors.images}</p>}
 
           {/* Попередній перегляд фото */}
@@ -240,7 +254,7 @@ export default function Step4PhotosSchedule({ data, onUpdate, onSubmit, onPrev }
                       alt={`Preview ${index + 1}`}
                       className="w-full h-32 object-cover rounded-lg border border-gray-200"
                     />
-                    
+
                     {/* Контроли */}
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100">
                       <div className="flex gap-2">
@@ -300,15 +314,15 @@ export default function Step4PhotosSchedule({ data, onUpdate, onSubmit, onPrev }
           <div className="bg-gray-50 p-6 rounded-xl">
             <div className="space-y-6">
               {WEEKDAYS.map((weekday) => {
-                const daySchedule = data.schedule?.viewingSchedule?.find(item => item.day === weekday.id);
+                const daySchedule = data.schedule?.viewingSchedule?.find(
+                  (item) => item.day === weekday.id,
+                );
                 const hasSelectedTimes = daySchedule?.timeSlots && daySchedule.timeSlots.length > 0;
 
                 return (
                   <div key={weekday.id} className="border border-gray-200 rounded-lg p-4 bg-white">
                     <div className="flex items-center justify-between mb-4">
-                      <h4 className="text-md font-semibold text-gray-900">
-                        {weekday.label}
-                      </h4>
+                      <h4 className="text-md font-semibold text-gray-900">{weekday.label}</h4>
                       {hasSelectedTimes && (
                         <span className="text-sm text-brand-500 font-medium">
                           {daySchedule.timeSlots.length} слот(и)
@@ -336,7 +350,7 @@ export default function Step4PhotosSchedule({ data, onUpdate, onSubmit, onPrev }
               })}
             </div>
           </div>
-          
+
           {errors.schedule && <p className="text-red-500 text-sm mt-2">{errors.schedule}</p>}
         </div>
 
@@ -348,10 +362,12 @@ export default function Step4PhotosSchedule({ data, onUpdate, onSubmit, onPrev }
           <input
             type="date"
             value={data.schedule?.availableFrom || ''}
-            onChange={(e) => updateField('schedule', {
-              ...data.schedule,
-              availableFrom: e.target.value
-            })}
+            onChange={(e) =>
+              updateField('schedule', {
+                ...data.schedule,
+                availableFrom: e.target.value,
+              })
+            }
             min={new Date().toISOString().split('T')[0]}
             className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
           />
@@ -378,4 +394,4 @@ export default function Step4PhotosSchedule({ data, onUpdate, onSubmit, onPrev }
       </div>
     </div>
   );
-} 
+}
