@@ -1,25 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuthContext } from '../../../features/auth/context/AuthContext';
+import { useAuthGuard } from '../../../shared/hooks/useAuthGuard';
 import FavoritesList from '../../../features/profile/FavoritesList';
 
 export default function FavoritesPage() {
-  const router = useRouter();
-  const { state: authState } = useAuthContext();
-  const [loading, setLoading] = useState(true);
+  const { isReady, isLoading } = useAuthGuard();
 
-  useEffect(() => {
-    // Перевіряємо авторизацію
-    if (!authState.token) {
-      router.push('/login?redirect=/profile/favorites');
-      return;
-    }
-    setLoading(false);
-  }, [authState.token, router]);
-
-  if (loading) {
+  if (isLoading || !isReady) {
     return (
       <div className="flex-1 w-full max-w-6xl mx-auto py-12 px-4 md:px-8">
         <div className="animate-pulse">

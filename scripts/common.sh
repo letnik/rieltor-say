@@ -43,6 +43,11 @@ command_exists() {
     command -v "$1" >/dev/null 2>&1
 }
 
+# Check if function exists
+function_exists() {
+    declare -f "$1" >/dev/null 2>&1
+}
+
 # Check if port is in use
 check_port() {
     local port=$1
@@ -518,4 +523,225 @@ show_help() {
     echo -e "  ${GREEN}./scripts/logs.sh backend -f${NC}      - Слідкувати за логами backend"
     echo -e "  ${GREEN}./scripts/logs.sh --clear${NC}         - Очистити всі логи"
     echo ""
+} 
+
+# =============================================================================
+# Interactive Mode and Signal Management Functions
+# =============================================================================
+
+# Signal file paths
+RESTART_REQUEST_FILE="$LOGS_DIR/restart.request"
+RESTART_IN_PROGRESS_FILE="$LOGS_DIR/restart.in_progress"
+RESTART_COMPLETE_FILE="$LOGS_DIR/restart.complete"
+
+# Create signal files
+create_signal_files() {
+    mkdir -p "$LOGS_DIR"
+    touch "$RESTART_REQUEST_FILE" 2>/dev/null || true
+    touch "$RESTART_IN_PROGRESS_FILE" 2>/dev/null || true
+    touch "$RESTART_COMPLETE_FILE" 2>/dev/null || true
+}
+
+# Clean signal files
+clean_signal_files() {
+    rm -f "$RESTART_REQUEST_FILE"
+    rm -f "$RESTART_IN_PROGRESS_FILE"
+    rm -f "$RESTART_COMPLETE_FILE"
+}
+
+# Check if restart is requested
+is_restart_requested() {
+    [ -f "$RESTART_REQUEST_FILE" ]
+}
+
+# Check if restart is in progress
+is_restart_in_progress() {
+    [ -f "$RESTART_IN_PROGRESS_FILE" ]
+}
+
+# Check if restart is complete
+is_restart_complete() {
+    [ -f "$RESTART_COMPLETE_FILE" ]
+}
+
+# Signal restart request
+signal_restart_request() {
+    echo "$(date)" > "$RESTART_REQUEST_FILE"
+    echo -e "${YELLOW}🔄 Сигнал перезапуску відправлено...${NC}"
+}
+
+# Signal restart in progress
+signal_restart_in_progress() {
+    echo "$(date)" > "$RESTART_IN_PROGRESS_FILE"
+    rm -f "$RESTART_REQUEST_FILE"
+    rm -f "$RESTART_COMPLETE_FILE"
+}
+
+# Signal restart complete
+signal_restart_complete() {
+    echo "$(date)" > "$RESTART_COMPLETE_FILE"
+    rm -f "$RESTART_IN_PROGRESS_FILE"
+}
+
+# Wait for restart to complete
+wait_for_restart_complete() {
+    local timeout=120
+    local interval=2
+    local elapsed=0
+    
+    echo -e "${BLUE}⏳ Очікую завершення перезапуску...${NC}"
+    
+    while [ $elapsed -lt $timeout ]; do
+        if is_restart_complete; then
+            echo -e "${GREEN}✅ Перезапуск завершено!${NC}"
+            rm -f "$RESTART_COMPLETE_FILE"
+            return 0
+        fi
+        
+        sleep $interval
+        elapsed=$((elapsed + interval))
+        echo -n "."
+    done
+    
+    echo -e "${RED}❌ Таймаут очікування перезапуску${NC}"
+    return 1
+}
+
+# Interactive command handler
+handle_interactive_command() {
+    local command=$1
+    
+    case $command in
+        "restart"|"r")
+            echo -e "${YELLOW}🔄 Запит перезапуску...${NC}"
+            signal_restart_request
+            return 0
+            ;;
+        "status"|"s")
+            echo -e "${BLUE}📊 Статус сервісів:${NC}"
+            check_service_status "$BACKEND_URL/health" "Backend" $BACKEND_PORT
+            check_service_status "$FRONTEND_URL" "Frontend" $FRONTEND_PORT
+            check_service_status "$PRISMA_URL" "Prisma Studio" $PRISMA_PORT
+            check_database_status
+            return 0
+            ;;
+        "logs"|"l")
+            echo -e "${BLUE}📋 Останні логи:${NC}"
+            show_all_logs "" 20
+            return 0
+            ;;
+        "help"|"h"|"?")
+            show_interactive_help
+            return 0
+            ;;
+        "quit"|"q"|"exit")
+            echo -e "${YELLOW}👋 Вихід з моніторингу...${NC}"
+            exit 0
+            ;;
+        *)
+            echo -e "${RED}❌ Невідома команда: $command${NC}"
+            echo -e "${BLUE}💡 Введіть 'help' для списку команд${NC}"
+            return 0
+            ;;
+    esac
+}
+
+# Show interactive help
+show_interactive_help() {
+    echo -e "${CYAN}📋 Доступні команди:${NC}"
+    echo -e "${CYAN}========================${NC}"
+    echo -e "  ${GREEN}restart${NC} (r)  - Перезапустити сервіси"
+    echo -e "  ${GREEN}status${NC} (s)   - Показати статус сервісів"
+    echo -e "  ${GREEN}logs${NC} (l)     - Показати останні логи"
+    echo -e "  ${GREEN}help${NC} (h)     - Показати цю довідку"
+    echo -e "  ${GREEN}quit${NC} (q)     - Вийти з моніторингу"
+    echo -e "${CYAN}========================${NC}"
+}
+
+# Enhanced monitoring with interactive mode
+monitor_processes_interactive() {
+    echo -e "${BLUE}📊 Інтерактивний моніторинг (введіть 'help' для команд)...${NC}"
+    echo -e "${BLUE}💡 Команди можна вводити в будь-який момент${NC}"
+    
+    # Create signal files
+    create_signal_files
+    
+    # Get PIDs
+    local backend_pid=$(cat "$LOGS_DIR/backend.pid" 2>/dev/null)
+    local frontend_pid=$(cat "$LOGS_DIR/frontend.pid" 2>/dev/null)
+    local prisma_pid=$(cat "$LOGS_DIR/prisma-studio.pid" 2>/dev/null)
+    
+    # Set up non-blocking input
+    if command_exists stty; then
+        stty -echo -icanon time 0 min 0 2>/dev/null || true
+    fi
+    
+    local input=""
+    local last_check=0
+    
+    while true; do
+        # Check for user input (non-blocking)
+        if read -t 0 input 2>/dev/null; then
+            input=$(echo "$input" | tr -d '\r\n' | xargs)
+            if [ ! -z "$input" ]; then
+                handle_interactive_command "$input"
+            fi
+        fi
+        
+        # Check for restart signals every 2 seconds
+        local current_time=$(date +%s)
+        if [ $((current_time - last_check)) -ge 2 ]; then
+            last_check=$current_time
+            
+            # Check if restart is requested
+            if is_restart_requested; then
+                echo -e "${YELLOW}🔄 Перезапуск запитується...${NC}"
+                rm -f "$RESTART_REQUEST_FILE"
+            fi
+            
+            # Check if restart is in progress
+            if is_restart_in_progress; then
+                echo -e "${BLUE}⏳ Перезапуск виконується...${NC}"
+                wait_for_restart_complete
+                
+                # Update PIDs after restart
+                backend_pid=$(cat "$LOGS_DIR/backend.pid" 2>/dev/null)
+                frontend_pid=$(cat "$LOGS_DIR/frontend.pid" 2>/dev/null)
+                prisma_pid=$(cat "$LOGS_DIR/prisma-studio.pid" 2>/dev/null)
+                
+                echo -e "${GREEN}✅ Моніторинг відновлено після перезапуску${NC}"
+            fi
+        fi
+        
+        # Check process health every 10 seconds
+        if [ $((current_time % 10)) -eq 0 ]; then
+            # Check backend
+            if [ ! -z "$backend_pid" ] && ! kill -0 $backend_pid 2>/dev/null; then
+                echo -e "${RED}❌ Backend процес зупинився!${NC}"
+                break
+            fi
+            
+            # Check frontend
+            if [ ! -z "$frontend_pid" ] && ! kill -0 $frontend_pid 2>/dev/null; then
+                echo -e "${RED}❌ Frontend процес зупинився!${NC}"
+                break
+            fi
+            
+            # Check Prisma Studio
+            if [ ! -z "$prisma_pid" ] && ! kill -0 $prisma_pid 2>/dev/null; then
+                echo -e "${RED}❌ Prisma Studio процес зупинився!${NC}"
+                break
+            fi
+        fi
+        
+        sleep 1
+    done
+    
+    # Restore terminal settings
+    if command_exists stty; then
+        stty echo icanon 2>/dev/null || true
+    fi
+    
+    # Clean up signal files
+    clean_signal_files
 } 

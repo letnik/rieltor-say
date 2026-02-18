@@ -20,10 +20,10 @@ export default function FavoriteButton({
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    if (state.isAuthenticated) {
+    if (state.isAuthenticated && !state.isLoading) {
       checkFavoriteStatus();
     }
-  }, [state.isAuthenticated, listingId]);
+  }, [state.isAuthenticated, state.isLoading, listingId]);
 
   const checkFavoriteStatus = async () => {
     try {
@@ -59,6 +59,39 @@ export default function FavoriteButton({
       setIsLoading(false);
     }
   };
+
+  // Показуємо loading поки AuthContext не готовий
+  if (state.isLoading) {
+    return (
+      <button
+        disabled
+        className={`
+          inline-flex items-center justify-center
+          w-10 h-10 rounded-full transition-all duration-200
+          bg-gray-100 text-gray-400
+          border border-gray-200
+          cursor-not-allowed opacity-50
+          ${className}
+        `.trim()}
+      >
+        <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle
+            className="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            strokeWidth="4"
+          ></circle>
+          <path
+            className="opacity-75"
+            fill="currentColor"
+            d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          ></path>
+        </svg>
+      </button>
+    );
+  }
 
   const buttonClasses = `
     inline-flex items-center justify-center

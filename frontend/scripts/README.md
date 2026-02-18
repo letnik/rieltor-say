@@ -1,108 +1,108 @@
-# Frontend Scripts
+# Frontend скрипти
 
 [![Scripts](https://img.shields.io/badge/Scripts-Utility-green.svg)](https://github.com/your-username/rieltor-says)
 [![Frontend](https://img.shields.io/badge/Frontend-Next.js-blue.svg)](https://nextjs.org/)
 [![Testing](https://img.shields.io/badge/Testing-Isolated-orange.svg)](https://github.com/your-username/rieltor-says)
 
-> Utility scripts for frontend development and maintenance in the Rieltor Says project.
+> Утилітарні скрипти для розробки та обслуговування фронтенду в проекті Rieltor Says.
 
-## 📁 Purpose
+## 📁 Призначення
 
-This folder contains utility scripts for frontend development tasks, excluding test scripts which are stored in `_sandbox/tests/` for isolation.
+Ця папка містить утилітарні скрипти для завдань розробки фронтенду, виключаючи тестові скрипти, які зберігаються в `_sandbox/tests/` для ізоляції.
 
-## 🛠️ Available Scripts
+## 🛠️ Доступні скрипти
 
-### Development Scripts
-- **Build scripts** - Production build automation
-- **Deployment scripts** - Deployment automation
-- **Utility scripts** - Development utilities
-- **Maintenance scripts** - Code maintenance tools
+### Скрипти розробки
+- **Build скрипти** - Автоматизація production збірки
+- **Deployment скрипти** - Автоматизація деплою
+- **Утилітарні скрипти** - Утиліти розробки
+- **Maintenance скрипти** - Інструменти обслуговування коду
 
-### Testing Policy
-- **Test scripts** are stored in `_sandbox/tests/` for isolation
-- **Utility scripts** are stored here for development tasks
-- **No test files** should be placed in this directory
+### Політика тестування
+- **Тестові скрипти** зберігаються в `_sandbox/tests/` для ізоляції
+- **Утилітарні скрипти** зберігаються тут для завдань розробки
+- **Немає тестових файлів** повинно розміщуватися в цій директорії
 
-## 🚀 Usage
+## 🚀 Використання
 
-### Running Scripts
+### Запуск скриптів
 ```bash
-# Navigate to scripts directory
+# Перехід до директорії скриптів
 cd frontend/scripts
 
-# Run utility script
+# Запуск утилітарного скрипта
 node script-name.js
 
-# Run with parameters
+# Запуск з параметрами
 node script-name.js --param value
 ```
 
-### Script Categories
-- **Build scripts** - `build-*.js`
-- **Deploy scripts** - `deploy-*.js`
-- **Utility scripts** - `util-*.js`
-- **Maintenance scripts** - `maintenance-*.js`
+### Категорії скриптів
+- **Build скрипти** - `build-*.js`
+- **Deploy скрипти** - `deploy-*.js`
+- **Утилітарні скрипти** - `util-*.js`
+- **Maintenance скрипти** - `maintenance-*.js`
 
-## 📋 Script Guidelines
+## 📋 Настанови для скриптів
 
-### Naming Convention
-- **Descriptive names** - Clear and meaningful
-- **Category prefix** - build-, deploy-, util-, maintenance-
-- **Version suffix** - For versioned scripts
+### Конвенція іменування
+- **Описові імена** - Чіткі та зрозумілі
+- **Префікс категорії** - build-, deploy-, util-, maintenance-
+- **Суфікс версії** - Для версійованих скриптів
 
-### Documentation
-- **Header comments** - Script purpose and usage
-- **Parameter documentation** - Input/output parameters
-- **Example usage** - Practical examples
-- **Error handling** - Error scenarios and solutions
+### Документація
+- **Коментарі заголовка** - Призначення та використання скрипта
+- **Документація параметрів** - Вхідні/вихідні параметри
+- **Приклади використання** - Практичні приклади
+- **Обробка помилок** - Сценарії помилок та рішення
 
-### Code Quality
-- **ESLint compliance** - Follow project linting rules
-- **TypeScript** - Use TypeScript for type safety
-- **Error handling** - Proper error handling and logging
-- **Testing** - Unit tests for complex scripts
+### Якість коду
+- **Відповідність ESLint** - Дотримання правил лінтування проекту
+- **TypeScript** - Використання TypeScript для типобезпеки
+- **Обробка помилок** - Правильна обробка помилок та логування
+- **Тестування** - Unit тести для складних скриптів
 
-## 🔧 Development
+## 🔧 Розробка
 
-### Adding New Scripts
-1. **Follow naming convention** - Use appropriate prefix
-2. **Add documentation** - Header comments and usage examples
-3. **Include error handling** - Proper error management
-4. **Test thoroughly** - Verify script functionality
+### Додавання нових скриптів
+1. **Дотримання конвенції іменування** - Використання відповідного префіксу
+2. **Додавання документації** - Коментарі заголовка та приклади використання
+3. **Включення обробки помилок** - Правильне управління помилками
+4. **Детальне тестування** - Перевірка функціональності скрипта
 
-### Script Structure
+### Структура скрипта
 ```javascript
 #!/usr/bin/env node
 
 /**
- * Script Name
- * Description: Brief description of script purpose
- * Usage: node script-name.js [options]
- * Author: Your Name
- * Date: YYYY-MM-DD
+ * Назва скрипта
+ * Опис: Короткий опис призначення скрипта
+ * Використання: node script-name.js [опції]
+ * Автор: Ваше ім'я
+ * Дата: YYYY-MM-DD
  */
 
-// Imports
+// Імпорти
 const fs = require('fs');
 const path = require('path');
 
-// Configuration
+// Конфігурація
 const CONFIG = {
-  // Script configuration
+  // Конфігурація скрипта
 };
 
-// Main function
+// Основна функція
 async function main() {
   try {
-    // Script logic
-    console.log('Script completed successfully');
+    // Логіка скрипта
+    console.log('Скрипт успішно завершено');
   } catch (error) {
-    console.error('Script failed:', error.message);
+    console.error('Скрипт не вдався:', error.message);
     process.exit(1);
   }
 }
 
-// Run script
+// Запуск скрипта
 if (require.main === module) {
   main();
 }
@@ -110,14 +110,14 @@ if (require.main === module) {
 module.exports = { main };
 ```
 
-## 📝 Logging
+## 📝 Логування
 
-### Log Structure
-- **Script logs** - `frontend/logs/scripts.log`
-- **Error logs** - `frontend/logs/errors.log`
-- **Success logs** - `frontend/logs/success.log`
+### Структура логів
+- **Логи скриптів** - `frontend/logs/scripts.log`
+- **Логи помилок** - `frontend/logs/errors.log`
+- **Логи успіху** - `frontend/logs/success.log`
 
-### Log Format
+### Формат логу
 ```javascript
 const logScript = (level, message, data = {}) => {
   const timestamp = new Date().toISOString();
@@ -133,30 +133,30 @@ const logScript = (level, message, data = {}) => {
 };
 ```
 
-## 🤝 Contributing
+## 🤝 Внесок
 
-### Script Development Guidelines
-1. **Follow existing patterns** - Maintain consistency
-2. **Add comprehensive documentation** - Clear usage instructions
-3. **Include error handling** - Robust error management
-4. **Test thoroughly** - Verify all functionality
+### Настанови для розробки скриптів
+1. **Дотримання існуючих патернів** - Збереження послідовності
+2. **Додавання комплексної документації** - Чіткі інструкції використання
+3. **Включення обробки помилок** - Надійне управління помилками
+4. **Детальне тестування** - Перевірка всієї функціональності
 
-### Review Process
-1. **Self-review** - Check your own scripts
-2. **Peer review** - Get feedback from team
-3. **Testing** - Verify in development environment
-4. **Documentation** - Update documentation if needed
+### Процес перевірки
+1. **Самостійна перевірка** - Перевірка власних скриптів
+2. **Peer review** - Отримання відгуків від команди
+3. **Тестування** - Перевірка в середовищі розробки
+4. **Документація** - Оновлення документації при необхідності
 
-## 📄 License
+## 📄 Ліцензія
 
-This documentation is part of the Rieltor Says project and follows the same licensing terms.
+Ця документація є частиною проекту Rieltor Says та дотримується тих же ліцензійних умов.
 
-## 🆘 Support
+## 🆘 Підтримка
 
-- **Script Issues**: [GitHub Issues](https://github.com/your-username/rieltor-says/issues)
-- **Frontend Documentation**: [frontend/README.md](../README.md)
-- **Project Documentation**: [instruction/](../../../instruction/README.md)
+- **Проблеми скриптів**: [GitHub Issues](https://github.com/your-username/rieltor-says/issues)
+- **Frontend документація**: [frontend/README.md](../README.md)
+- **Документація проекту**: [instruction/](../../../instruction/README.md)
 
 ---
 
-**Maintained with ❤️ for the Rieltor Says frontend team**
+**Підтримується з ❤️ для команди фронтенду Rieltor Says**

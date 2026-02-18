@@ -19,7 +19,7 @@ export interface Realtor extends User {
   agencyName?: string;
   licenseNumber?: string;
   workExperience?: number;
-  specializations: PropertyType[];
+  specializations: string[];
   socialMedia?: {
     facebook?: string;
     instagram?: string;
@@ -34,8 +34,9 @@ export interface Realtor extends User {
 }
 
 // Property types
-export type PropertyType = 'apartment' | 'house' | 'room' | 'commercial' | 'land';
-export type PropertyCategory = 'rent' | 'sale' | 'commercial';
+export type PropertyType = 'квартира' | 'будинок' | 'кімната' | 'офіс' | 'магазин' | 'склад' | 'житлова ділянка' | 'комерційна ділянка';
+export type PropertyCategory = 'житлова' | 'комерційна' | 'земельні ділянки';
+export type DealType = 'rent' | 'sale';
 export type RentType = 'long_term' | 'short_term' | 'daily';
 export type BuildingType = 'new_building' | 'secondary' | 'private_house';
 export type PropertyCondition =
@@ -157,6 +158,7 @@ export interface Property {
   description: string;
   category: PropertyCategory;
   type: PropertyType;
+  dealType: DealType;
   rentType?: RentType;
 
   // Основна інформація
@@ -189,6 +191,7 @@ export interface Property {
 export interface SearchFilters {
   // Основні фільтри
   category: PropertyCategory;
+  dealType: DealType;
   type: PropertyType[];
   rentType?: RentType;
 
@@ -241,17 +244,16 @@ export interface SearchResults {
   filters: SearchFilters;
 }
 
-// Form types
 export interface SearchFormData {
   query: string;
   filters: SearchFilters;
   section: NavigationSection;
 }
 
-// Multi-step add listing form data
 export interface AddListingData {
   // Крок 1: Базова інформація
   category: PropertyCategory;
+  dealType: DealType;
   type: PropertyType;
   rentType?: RentType;
   buildingType?: BuildingType;
@@ -317,6 +319,7 @@ export interface PropertyFormData {
   title: string;
   description: string;
   category: PropertyCategory;
+  dealType: DealType;
   type: PropertyType;
   rentType?: RentType;
 
@@ -369,13 +372,13 @@ export interface Notification {
 // Navigation types
 export type NavigationSection = 'rent' | 'sale' | 'commercial' | 'home' | 'messages' | 'global';
 
-// Component props types
+// Component types
 export interface BaseComponentProps {
   className?: string;
   children?: React.ReactNode;
 }
 
-// API response types
+// API types
 export interface ApiResponse<T> {
   data: T;
   success: boolean;
@@ -396,7 +399,6 @@ export interface ApiError {
   details?: Record<string, any>;
 }
 
-// Pagination types
 export interface PaginationParams {
   page: number;
   limit: number;
@@ -404,7 +406,7 @@ export interface PaginationParams {
   sortOrder?: 'asc' | 'desc';
 }
 
-// Constants types
+// Utility types
 export interface SelectOption {
   value: string;
   label: string;
@@ -421,7 +423,7 @@ export interface RegionData {
   }[];
 }
 
-// Review and rating types
+// Review types
 export interface Review {
   id: string;
   userId: string;

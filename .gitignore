@@ -112,6 +112,16 @@ prisma/migrations/
 
 # Docker
 .dockerignore
+docker-compose.override.yml
+.docker/
+
+# Docker volumes and data
+postgres_data/
+redis_data/
+docker-volumes/
+
+# Docker logs
+docker-logs/
 
 # Backup files
 *.bak
@@ -123,4 +133,7 @@ _dump/
 # Вихідні матеріали, переписки, чорновики, фрагменти, які допомагають описати проект
 instruction/_reference/
 _референс/
+
+# Архівний sandbox-каталог
+_newspaper/
 

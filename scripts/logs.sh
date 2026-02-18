@@ -1,55 +1,55 @@
 #!/bin/bash
 
 # =============================================================================
-# Rieltor Says - Log Viewer
+# Rieltor Says - Logs Viewer
 # =============================================================================
 
-# Source common functions
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$SCRIPT_DIR/common.sh"
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
 
-# Main function
-main() {
-    # Create logs directory if it doesn't exist
-    mkdir -p "$LOGS_DIR"
-    
-    # Parse arguments
-    case "$1" in
-        "--help"|"-h")
-            show_help
-            exit 0
-            ;;
-        "--clear")
-            clear_all_logs
-            exit 0
-            ;;
-        "backend")
-            show_service_logs "backend" "$2" "$3"
-            ;;
-        "frontend")
-            show_service_logs "frontend" "$2" "$3"
-            ;;
-        "prisma")
-            show_service_logs "prisma" "$2" "$3"
-            ;;
-        "-f")
-            show_all_logs "-f" "$2"
-            ;;
-        "")
-            show_all_logs "" "50"
-            ;;
-        *)
-            echo -e "${RED}❌ Невідомий параметр: $1${NC}"
-            echo ""
-            show_help
-            exit 1
-            ;;
-    esac
-}
+echo -e "${CYAN}📋 Перегляд логів Rieltor Says${NC}"
+echo -e "${CYAN}================================${NC}"
+echo ""
 
-# Error handling
-set -e
-trap 'echo -e "${RED}❌ Помилка в скрипті${NC}"; exit 1' ERR
+# Check if logs directory exists
+if [ ! -d "logs" ]; then
+    echo -e "${YELLOW}⚠️  Директорія logs не знайдена${NC}"
+    echo -e "${BLUE}💡 Створюю директорію logs...${NC}"
+    mkdir -p logs
+fi
 
-# Run main function
-main "$@" 
+# Show backend logs
+echo -e "${BLUE}🔧 Backend логи:${NC}"
+if [ -f "backend/logs/access_$(date +%Y-%m-%d).log" ]; then
+    echo -e "   📄 access_$(date +%Y-%m-%d).log (останні 20 рядків):"
+    tail -20 "backend/logs/access_$(date +%Y-%m-%d).log" 2>/dev/null || echo "   ❌ Не вдалося прочитати"
+else
+    echo -e "   ❌ Логи backend не знайдено"
+fi
+echo ""
+
+# Show frontend logs
+echo -e "${BLUE}🎨 Frontend логи:${NC}"
+if [ -d "frontend/logs" ]; then
+    echo -e "   📁 Директорія frontend/logs існує"
+    ls -la frontend/logs/ 2>/dev/null || echo "   ❌ Не вдалося переглянути"
+else
+    echo -e "   ❌ Директорія frontend/logs не знайдена"
+fi
+echo ""
+
+# Show general logs
+echo -e "${BLUE}📋 Загальні логи:${NC}"
+if [ -d "logs" ]; then
+    echo -e "   📁 Директорія logs існує"
+    ls -la logs/ 2>/dev/null || echo "   ❌ Не вдалося переглянути"
+else
+    echo -e "   ❌ Директорія logs не знайдена"
+fi
+echo ""
+
+echo -e "${GREEN}✅ Перегляд логів завершено${NC}"

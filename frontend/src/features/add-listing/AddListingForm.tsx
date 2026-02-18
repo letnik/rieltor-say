@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { AddListingData } from '../../shared/types';
+import { propertyApi } from '../../shared/api/propertyApi';
 import Step1BasicInfo from './Step1BasicInfo';
 import Step2Characteristics from './Step2Characteristics';
 import Step3Location from './Step3Location';
@@ -59,10 +60,44 @@ export default function AddListingForm() {
     }
   };
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
   const handleSubmit = async () => {
-    // TODO: Відправити дані на API
-    console.log('Final form data:', formData);
-    alert('Оголошення успішно створено! (demo)');
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      // Створюємо об'єкт нерухомості
+      const propertyResponse = await propertyApi.createProperty(formData);
+      
+      if (propertyResponse.success && propertyResponse.data) {
+        const propertyId = propertyResponse.data.id;
+        
+        // Створюємо оголошення
+        await propertyApi.createAnnouncement(parseInt(propertyId), formData as AddListingData);
+        
+        // Завантажуємо фото, якщо є
+        if (formData.images && formData.images.length > 0) {
+          await propertyApi.uploadPhotos(propertyId.toString(), formData.images);
+        }
+        
+        // Показуємо успішне повідомлення
+        alert('Оголошення успішно створено!');
+        
+        // Перенаправляємо на сторінку об'єкта
+        window.location.href = `/property/${propertyId}`;
+      } else {
+        throw new Error(propertyResponse.message || 'Помилка створення оголошення');
+      }
+    } catch (error) {
+      console.error('Error creating property:', error);
+      setSubmitError(error instanceof Error ? error.message : 'Помилка створення оголошення');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const renderCurrentStep = () => {
@@ -94,6 +129,7 @@ export default function AddListingForm() {
             onUpdate={updateFormData}
             onSubmit={handleSubmit}
             onPrev={goToPrevStep}
+            isSubmitting={isSubmitting}
           />
         );
       default:
@@ -162,7 +198,35 @@ export default function AddListingForm() {
       </div>
 
       {/* Current Step Content */}
-      <div className="p-8">{renderCurrentStep()}</div>
+      <div className="p-8">
+        {submitError && (
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div className="flex items-center">
+              <div className="text-red-500 mr-3">⚠️</div>
+              <div>
+                <h4 className="text-red-800 font-semibold">Помилка створення оголошення</h4>
+                <p className="text-red-600 text-sm mt-1">{submitError}</p>
+              </div>
+            </div>
+          </div>
+        )}
+        
+        {renderCurrentStep()}
+        
+        {isSubmitting && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white p-6 rounded-lg shadow-xl">
+              <div className="flex items-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-500 mr-4"></div>
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900">Створення оголошення...</h3>
+                  <p className="text-gray-600 text-sm">Будь ласка, зачекайте</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

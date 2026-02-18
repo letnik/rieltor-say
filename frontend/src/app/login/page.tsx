@@ -1,7 +1,24 @@
+'use client';
+
+import { useAuthGuard } from '../../shared/hooks/useAuthGuard';
 import LoginForm from '../../features/auth/components/LoginForm';
 import Link from 'next/link';
 
 export default function LoginPage() {
+  const { isReady, isLoading } = useAuthGuard({ requireAuth: false });
+
+  // Показуємо loading поки перевіряємо авторизацію
+  if (isLoading || !isReady) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+        <div className="animate-pulse">
+          <div className="h-8 bg-gray-200 rounded mb-4"></div>
+          <div className="h-64 bg-gray-200 rounded"></div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">

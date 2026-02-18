@@ -46,8 +46,9 @@ export default function PropertyPage() {
     title: 'Сучасний будинок з садом',
     description:
       "Сучасний будинок з садом та гаражем у тихому районі. Ідеальне місце для сім'ї з дітьми.",
-    category: 'sale',
-    type: 'house',
+    category: 'житлова',
+    dealType: 'sale',
+    type: 'будинок',
     pricing: {
       price: 250000,
       currency: 'USD',
@@ -184,7 +185,8 @@ export default function PropertyPage() {
             id: data.id,
             title: `${data.propertyType === 'HOUSE' ? 'Будинок' : data.propertyType} - ${data.dealType === 'SALE' ? 'Продаж' : data.dealType}`,
             description: data.description,
-            category: data.dealType === 'SALE' ? 'sale' : 'rent',
+            category: 'житлова',
+            dealType: data.dealType === 'SALE' ? 'sale' : 'rent',
             type: data.propertyType?.toLowerCase() || 'house',
             pricing: {
               ...mockData.pricing,

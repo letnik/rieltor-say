@@ -8,6 +8,7 @@ interface Step4Props {
   onUpdate: (data: Partial<AddListingData>) => void;
   onSubmit: () => void;
   onPrev: () => void;
+  isSubmitting?: boolean;
 }
 
 const WEEKDAYS = [
@@ -35,7 +36,7 @@ const TIME_SLOTS = [
   '20:00',
 ];
 
-export default function Step4PhotosSchedule({ data, onUpdate, onSubmit, onPrev }: Step4Props) {
+export default function Step4PhotosSchedule({ data, onUpdate, onSubmit, onPrev, isSubmitting }: Step4Props) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [dragActive, setDragActive] = useState(false);
   const [previewImages, setPreviewImages] = useState<string[]>([]);
@@ -380,15 +381,26 @@ export default function Step4PhotosSchedule({ data, onUpdate, onSubmit, onPrev }
         <div className="flex justify-between pt-6 border-t border-gray-200 bg-white sticky bottom-0 z-10">
           <button
             onClick={onPrev}
-            className="px-8 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition-colors flex items-center gap-2 shadow-md"
+            disabled={isSubmitting}
+            className="px-8 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition-colors flex items-center gap-2 shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <span>←</span> Назад
           </button>
           <button
             onClick={handleSubmit}
-            className="px-8 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-colors flex items-center gap-2 shadow-md"
+            disabled={isSubmitting || validateForm() === false}
+            className="px-8 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-colors flex items-center gap-2 shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <span>🎉</span> Опублікувати оголошення
+            {isSubmitting ? (
+              <>
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                Створення...
+              </>
+            ) : (
+              <>
+                <span>🎉</span> Опублікувати оголошення
+              </>
+            )}
           </button>
         </div>
       </div>

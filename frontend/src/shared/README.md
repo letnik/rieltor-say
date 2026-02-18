@@ -1,237 +1,203 @@
-# Shared Utilities
+# Спільні утиліти
 
 [![Shared](https://img.shields.io/badge/Shared-Utilities-green.svg)](https://github.com/your-username/rieltor-says)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-18-blue.svg)](https://reactjs.org/)
 
-> Shared utilities, helpers, constants, and types used across different parts of the Rieltor Says frontend project.
+> Спільні утиліти, допоміжні функції, константи та типи, які використовуються в різних частинах фронтенд проекту Rieltor Says.
 
-## 📁 Structure
+## 📁 Структура
 
 ```
 shared/
-├── types/           # TypeScript type definitions
-├── utils/           # Utility functions
-├── constants/       # Application constants
-├── hooks/           # Custom React hooks
-├── ui/              # Reusable UI components
-└── helpers/         # Helper functions
+├── types/           # TypeScript визначення типів
+├── utils/           # Утилітарні функції
+├── constants/       # Константи додатку
+├── hooks/           # Кастомні React хуки
+├── ui/              # Перевикористовувані UI компоненти
+└── helpers/         # Допоміжні функції
 ```
 
-## 🎯 Purpose
+## 🎯 Призначення
 
-This directory contains shared resources that are used across multiple components and features in the frontend application:
+Ця директорія містить спільні ресурси, які використовуються в багатьох компонентах та функціях фронтенд додатку:
 
-### 🔧 Core Utilities
+### 🔧 Основні утиліти
+- **Визначення типів** - TypeScript інтерфейси та типи
+- **Утилітарні функції** - Загальні допоміжні функції
+- **Константи** - Константи всього додатку
+- **Кастомні хуки** - Перевикористовувані React хуки
+- **UI компоненти** - Спільні UI елементи
 
-- **Type definitions** - TypeScript interfaces and types
-- **Utility functions** - Common helper functions
-- **Constants** - Application-wide constants
-- **Custom hooks** - Reusable React hooks
-- **UI components** - Shared UI elements
+## 📋 Компоненти
 
-## 📋 Components
+### Типи (`types/`)
+- **API типи** - Типи відповідей backend API
+- **Типи компонентів** - Типи пропсів React компонентів
+- **Типи стану** - Типи стану додатку
+- **Утилітарні типи** - Загальні утилітарні типи
 
-### Types (`types/`)
+### Утиліти (`utils/`)
+- **Функції форматування** - Форматування дати, чисел, тексту
+- **Функції валідації** - Утиліти валідації вводу
+- **Функції трансформації** - Допоміжні функції трансформації даних
+- **Функції розрахунків** - Математична та бізнес логіка
 
-- **API types** - Backend API response types
-- **Component types** - React component prop types
-- **State types** - Application state types
-- **Utility types** - Generic utility types
+### Константи (`constants/`)
+- **API ендпоінти** - URL backend API
+- **Налаштування додатку** - Конфігурація додатку
+- **UI константи** - Константи дизайн-системи
+- **Бізнес правила** - Доменно-специфічні константи
 
-### Utils (`utils/`)
-
-- **Formatting functions** - Date, number, text formatting
-- **Validation functions** - Input validation utilities
-- **Transformation functions** - Data transformation helpers
-- **Calculation functions** - Mathematical and business logic
-
-### Constants (`constants/`)
-
-- **API endpoints** - Backend API URLs
-- **Application settings** - App configuration
-- **UI constants** - Design system constants
-- **Business rules** - Domain-specific constants
-
-### Hooks (`hooks/`)
-
-- **Custom hooks** - Reusable React hooks
-- **State management** - Local state hooks
-- **API hooks** - Data fetching hooks
-- **Utility hooks** - Common functionality hooks
+### Хуки (`hooks/`)
+- **Кастомні хуки** - Перевикористовувані React хуки
+- **Управління станом** - Локальні хуки стану
+- **API хуки** - Хуки для отримання даних
+- **Утилітарні хуки** - Загальна функціональність хуків
 
 ### UI (`ui/`)
+- **Базові компоненти** - Button, Input, Modal, тощо
+- **Layout компоненти** - Container, Grid, Flex, тощо
+- **Компоненти зворотного зв'язку** - Loading, Error, Success, тощо
+- **Формові компоненти** - Елементи форм та валідація
 
-- **Basic components** - Button, Input, Modal, etc.
-- **Layout components** - Container, Grid, Flex, etc.
-- **Feedback components** - Loading, Error, Success, etc.
-- **Form components** - Form elements and validation
+## 🚀 Використання
 
-## 🚀 Usage
-
-### Importing Types
-
+### Імпорт типів
 ```typescript
 import { User, Property, SearchFilters } from '@/shared/types';
 ```
 
-### Using Utilities
-
+### Використання утиліт
 ```typescript
 import { formatDate, validateEmail, calculatePrice } from '@/shared/utils';
 ```
 
-### Using Constants
-
+### Використання констант
 ```typescript
 import { API_ENDPOINTS, APP_CONFIG, UI_CONSTANTS } from '@/shared/constants';
 ```
 
-### Using Hooks
-
+### Використання хуків
 ```typescript
 import { useLocalStorage, useApiCall, useDebounce } from '@/shared/hooks';
 ```
 
-### Using UI Components
-
+### Використання UI компонентів
 ```typescript
 import { Button, Input, LoadingSpinner } from '@/shared/ui';
 ```
 
-## 📝 Development Guidelines
+## 📝 Настанови для розробки
 
-### Adding New Types
+### Додавання нових типів
+1. **Створення файлу типу** - `types/newType.ts`
+2. **Експорт з індексу** - `types/index.ts`
+3. **Документування використання** - Додавання JSDoc коментарів
+4. **Тестування з компонентами** - Перевірка використання типу
 
-1. **Create type file** - `types/newType.ts`
-2. **Export from index** - `types/index.ts`
-3. **Document usage** - Add JSDoc comments
-4. **Test with components** - Verify type usage
+### Додавання нових утиліт
+1. **Створення файлу утиліти** - `utils/newUtil.ts`
+2. **Додавання тестів** - Unit тести для утиліт
+3. **Документування параметрів** - Чітке документування параметрів
+4. **Експорт з індексу** - `utils/index.ts`
 
-### Adding New Utils
+### Додавання нових констант
+1. **Групування за категорією** - API, UI, Business, тощо
+2. **Використання описових імен** - Чіткі та зрозумілі
+3. **Додавання коментарів** - Пояснення призначення та використання
+4. **Типова безпека** - Використання TypeScript для констант
 
-1. **Create utility file** - `utils/newUtil.ts`
-2. **Add tests** - Unit tests for utilities
-3. **Document parameters** - Clear parameter documentation
-4. **Export from index** - `utils/index.ts`
+### Додавання нових хуків
+1. **Дотримання React патернів** - Використання стандартних патернів хуків
+2. **Додавання залежностей** - Правильні масиви залежностей
+3. **Обробка помилок** - Обробка помилок та очищення
+4. **Детальне тестування** - Тестування хуків з React Testing Library
 
-### Adding New Constants
+### Додавання нових UI компонентів
+1. **Дотримання дизайн-системи** - Послідовна стилізація
+2. **Додавання TypeScript** - Правильні типи пропсів
+3. **Включення доступності** - ARIA лейбли та ролі
+4. **Додавання stories** - Storybook stories для компонентів
 
-1. **Group by category** - API, UI, Business, etc.
-2. **Use descriptive names** - Clear and meaningful
-3. **Add comments** - Explain purpose and usage
-4. **Type safety** - Use TypeScript for constants
+## 🧪 Тестування
 
-### Adding New Hooks
-
-1. **Follow React patterns** - Use standard hook patterns
-2. **Add dependencies** - Proper dependency arrays
-3. **Handle errors** - Error handling and cleanup
-4. **Test thoroughly** - Hook testing with React Testing Library
-
-### Adding New UI Components
-
-1. **Follow design system** - Consistent styling
-2. **Add TypeScript** - Proper prop types
-3. **Include accessibility** - ARIA labels and roles
-4. **Add stories** - Storybook stories for components
-
-## 🧪 Testing
-
-### Testing Utilities
-
+### Тестування утиліт
 ```typescript
 // utils/formatDate.test.ts
 import { formatDate } from './formatDate';
 
 describe('formatDate', () => {
-  it('formats date correctly', () => {
+  it('форматує дату правильно', () => {
     const date = new Date('2024-01-15');
     expect(formatDate(date)).toBe('15.01.2024');
   });
 });
 ```
 
-### Testing Hooks
-
+### Тестування хуків
 ```typescript
 // hooks/useLocalStorage.test.ts
 import { renderHook } from '@testing-library/react';
 import { useLocalStorage } from './useLocalStorage';
 
 describe('useLocalStorage', () => {
-  it('stores and retrieves values', () => {
+  it('зберігає та отримує значення', () => {
     const { result } = renderHook(() => useLocalStorage('test', 'default'));
     expect(result.current[0]).toBe('default');
   });
 });
 ```
 
-### Testing UI Components
-
+### Тестування UI компонентів
 ```typescript
 // ui/Button.test.tsx
 import { render, screen } from '@testing-library/react';
 import { Button } from './Button';
 
 describe('Button', () => {
-  it('renders with correct text', () => {
-    render(<Button>Click me</Button>);
-    expect(screen.getByText('Click me')).toBeInTheDocument();
+  it('рендериться з правильним текстом', () => {
+    render(<Button>Натисни мене</Button>);
+    expect(screen.getByText('Натисни мене')).toBeInTheDocument();
   });
 });
 ```
 
-## 📋 Code Quality
+## 📋 Якість коду
 
-### TypeScript Standards
+### Стандарти TypeScript
+- **Строгий режим** - Увімкнення всіх строгих опцій TypeScript
+- **Правильна типізація** - Уникнення використання типу `any`
+- **Інтерфейси замість типів** - Перевага інтерфейсів для об'єктів
+- **Загальні типи** - Використання generics для перевикористовуваних типів
 
-- **Strict mode** - Enable all strict TypeScript options
-- **Proper typing** - Avoid `any` type usage
-- **Interface over type** - Prefer interfaces for objects
-- **Generic types** - Use generics for reusable types
+### Розгляди продуктивності
+- **Мемоізація** - Використання React.memo для дорогих компонентів
+- **Ліниве завантаження** - Імпорт утиліт за запитом
+- **Розмір бандла** - Збереження утиліт легкими
+- **Tree shaking** - Увімкнення правильного tree shaking
 
-### Performance Considerations
+### Доступність
+- **ARIA лейбли** - Правильні атрибути доступності
+- **Навігація з клавіатури** - Підтримка клавіатурних взаємодій
+- **Скрін-рідери** - Тестування зі скрін-рідерами
+- **Контраст кольорів** - Відповідність WCAG guidelines
 
-- **Memoization** - Use React.memo for expensive components
-- **Lazy loading** - Import utilities on demand
-- **Bundle size** - Keep utilities lightweight
-- **Tree shaking** - Enable proper tree shaking
+## 🤝 Внесок
 
-### Accessibility
+### Процес розробки
+1. **Створення feature branch** - `feature/shared-utility-name`
+2. **Додавання комплексних тестів** - Unit та integration тести
+3. **Оновлення документації** - Чіткі приклади використання
+4. **Дотримання конвенцій іменування** - Послідовні патерни іменування
 
-- **ARIA labels** - Proper accessibility attributes
-- **Keyboard navigation** - Support keyboard interactions
-- **Screen readers** - Test with screen readers
-- **Color contrast** - Meet WCAG guidelines
-
-## 🤝 Contributing
-
-### Development Process
-
-1. **Create feature branch** - `feature/shared-utility-name`
-2. **Add comprehensive tests** - Unit and integration tests
-3. **Update documentation** - Clear usage examples
-4. **Follow naming conventions** - Consistent naming patterns
-
-### Review Checklist
-
-- [ ] **TypeScript compliance** - No type errors
-- [ ] **Test coverage** - Adequate test coverage
-- [ ] **Documentation** - Clear usage documentation
-- [ ] **Performance** - No performance regressions
-- [ ] **Accessibility** - Meets accessibility standards
-
-## 📄 License
-
-This documentation is part of the Rieltor Says project and follows the same licensing terms.
-
-## 🆘 Support
-
-- **Shared Utilities Issues**: [GitHub Issues](https://github.com/your-username/rieltor-says/issues)
-- **Frontend Documentation**: [frontend/README.md](../../README.md)
-- **TypeScript Documentation**: [TypeScript Handbook](https://www.typescriptlang.org/docs/)
+### Чек-лист перевірки
+- [ ] **Відповідність TypeScript** - Немає помилок типів
+- [ ] **Покриття тестами** - Достатнє покриття тестами
+- [ ] **Документація** - Чітка документація використання
+- [ ] **Продуктивність** - Немає регресій продуктивності
+- [ ] **Доступність** - Відповідає стандартам доступності
 
 ---
 
-**Built with ❤️ for the Rieltor Says frontend team**
+**Створені з ❤️ для команди фронтенд Rieltor Says**

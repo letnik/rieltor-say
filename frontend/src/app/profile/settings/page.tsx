@@ -1,25 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuthContext } from '../../../features/auth/context/AuthContext';
+import { useAuthGuard } from '../../../shared/hooks/useAuthGuard';
 import SettingsPanel from '../../../features/profile/SettingsPanel';
 
 export default function SettingsPage() {
-  const router = useRouter();
-  const { state: authState } = useAuthContext();
-  const [loading, setLoading] = useState(true);
+  const { isReady, isLoading } = useAuthGuard();
 
-  useEffect(() => {
-    // Перевіряємо авторизацію
-    if (!authState.token) {
-      router.push('/login?redirect=/profile/settings');
-      return;
-    }
-    setLoading(false);
-  }, [authState.token, router]);
-
-  if (loading) {
+  if (isLoading || !isReady) {
     return (
       <div className="flex-1 w-full max-w-4xl mx-auto py-12 px-4 md:px-8">
         <div className="animate-pulse">

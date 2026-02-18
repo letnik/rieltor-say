@@ -46,83 +46,58 @@ export default function SearchResultsPage() {
       try {
         const response = await api.properties.getAll({});
         console.log('API Response:', response);
-        if (response.success && response.data && (response.data as any).listings) {
-          const listings = (response.data as any).listings;
-          console.log('Listings from API:', listings);
+        if (response.success && response.data && (response.data as any).properties) {
+          const properties = (response.data as any).properties;
+          console.log('Properties from API:', properties);
           // Transform API data to Property format
-          const transformedProperties: Property[] = listings.map((listing: any) => {
-            // Категорія
-            let category: 'rent' | 'sale' | 'commercial' = 'rent';
-            if (listing.dealType && listing.dealType.toLowerCase().includes('sale'))
-              category = 'sale';
-            if (listing.dealType && listing.dealType.toLowerCase().includes('commercial'))
-              category = 'commercial';
+          const transformedProperties: Property[] = properties.map((property: any) => {
+            // Категорія (за замовчуванням rent, оскільки в API немає dealType)
+            const category: 'rent' | 'sale' | 'commercial' = 'rent';
 
             // Тип
-            const type = listing.propertyType?.toLowerCase() || 'apartment';
+            const type = property.type?.toLowerCase() || 'apartment';
 
-            // Фото
-            const mainImage =
-              listing.mainImage &&
-              typeof listing.mainImage === 'string' &&
-              listing.mainImage.length > 0
-                ? listing.mainImage
-                : 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800&h=600&fit=crop';
+            // Фото (за замовчуванням)
+            const mainImage = 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800&h=600&fit=crop';
 
-            // Realtor
-            const realtorProfile = listing.realtor?.profile || {};
+            // Realtor (за замовчуванням)
             const realtor: Realtor = {
-              id: listing.realtor?.id || 'unknown',
-              username:
-                realtorProfile.firstName && realtorProfile.lastName
-                  ? `${realtorProfile.firstName}_${realtorProfile.lastName}`.toLowerCase()
-                  : 'unknown_user',
-              email: listing.realtor?.email || 'unknown@test.com',
+              id: 'default',
+              username: 'default_realtor',
+              email: 'realtor@example.com',
               phone: '+380123456789',
               avatar: '',
               role: 'realtor',
-              isVerified: realtorProfile.verificationStatus === 'VERIFIED',
-              rating: realtorProfile.rating || 4.0,
-              reviewsCount: realtorProfile.reviewsCount || 0,
-              createdAt: listing.createdAt || '2024-01-01',
-              updatedAt: listing.updatedAt || '2024-01-01',
-              agencyName: realtorProfile.agencyName || 'Агенство нерухомості',
-              workExperience: realtorProfile.experienceYears || 1,
+              isVerified: true,
+              rating: 4.5,
+              reviewsCount: 10,
+              createdAt: property.createdAt || '2024-01-01',
+              updatedAt: property.updatedAt || '2024-01-01',
+              agencyName: 'Агенство нерухомості',
+              workExperience: 5,
               specializations: ['apartment', 'house'],
             };
 
             return {
-              id: listing.id,
-              title: `${listing.propertyType === 'HOUSE' ? 'Будинок' : listing.propertyType} - ${listing.dealType === 'SALE' ? 'Продаж' : 'Оренда'}`,
-              description: listing.description || '',
+              id: property.id,
+              title: `${property.type === 'house' ? 'Будинок' : property.type} - ${property.subtype || 'Нерухомість'}`,
+              description: `Нерухомість в районі ${property.district}`,
               category,
               type,
               location: {
-                address: 'Адреса уточнюється',
+                address: property.address || 'Адреса уточнюється',
                 city: 'Львів',
-                district: 'Центр',
+                district: property.district || 'Центр',
                 region: 'Львівська область',
                 coordinates: { lat: 49.8397, lng: 24.0297 },
                 nearbyTransport: [],
                 nearbyInfrastructure: [],
               },
               features: {
-                rooms:
-                  typeof listing.basicInfo === 'string'
-                    ? JSON.parse(listing.basicInfo).rooms
-                    : listing.basicInfo?.rooms || 1,
-                totalArea:
-                  typeof listing.basicInfo === 'string'
-                    ? JSON.parse(listing.basicInfo).totalArea
-                    : listing.basicInfo?.totalArea || 40,
-                floor:
-                  typeof listing.basicInfo === 'string'
-                    ? JSON.parse(listing.basicInfo).floor
-                    : listing.basicInfo?.floor || 1,
-                totalFloors:
-                  typeof listing.basicInfo === 'string'
-                    ? JSON.parse(listing.basicInfo).totalFloors
-                    : listing.basicInfo?.totalFloors || 10,
+                rooms: property.rooms || 1,
+                totalArea: property.areaTotal || 40,
+                floor: property.floor || 1,
+                totalFloors: property.totalFloors || 10,
                 buildingType: 'secondary',
                 condition: 'good_condition',
                 heating: 'gas',
@@ -142,14 +117,8 @@ export default function SearchResultsPage() {
                 childrenFriendly: false,
               },
               pricing: {
-                price:
-                  typeof listing.priceInfo === 'string'
-                    ? JSON.parse(listing.priceInfo).price
-                    : listing.priceInfo?.price || 0,
-                currency:
-                  typeof listing.priceInfo === 'string'
-                    ? JSON.parse(listing.priceInfo).currency
-                    : listing.priceInfo?.currency || 'UAH',
+                price: property.price || 0,
+                currency: property.currency || 'UAH',
                 priceNegotiable: false,
               },
               media: {
@@ -168,17 +137,17 @@ export default function SearchResultsPage() {
               status: 'active',
               isPromoted: false,
               isFeatured: false,
-              views: listing.viewsCount || 0,
-              contacts: listing.contactsCount || 0,
-              favorites: listing.favoritesCount || 0,
-              createdAt: listing.createdAt || '2024-01-01',
-              updatedAt: listing.updatedAt || '2024-01-01',
+              views: 0,
+              contacts: 0,
+              favorites: 0,
+              createdAt: property.createdAt || '2024-01-01',
+              updatedAt: property.updatedAt || '2024-01-01',
             };
           });
           console.log('Transformed properties:', transformedProperties);
           setApiProperties(transformedProperties);
         } else {
-          console.log('No listings found in response');
+          console.log('No properties found in response');
           setApiProperties([]);
         }
       } catch (error) {

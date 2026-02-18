@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useEffect } from 'react';
 import { BaseComponentProps } from '../types';
 import { logFrontend } from '../logger';

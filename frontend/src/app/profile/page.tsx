@@ -4,52 +4,72 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, apiClient } from '../../shared/api';
 import { User } from '../../shared/types';
-import { useAuthContext } from '../../features/auth/context/AuthContext';
+import { useAuthGuard } from '../../shared/hooks/useAuthGuard';
 import ProfileForm from '../../features/profile/ProfileForm';
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { state: authState } = useAuthContext();
+  const { isReady, isLoading: authLoading, user: authUser } = useAuthGuard();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
+    if (!isReady) {
+      return;
+    }
+
     loadProfile();
-  }, []);
+  }, [isReady]);
 
   const loadProfile = async () => {
+    console.log('Profile: Starting loadProfile function');
+    
     try {
       setLoading(true);
 
-      // Встановлюємо токен авторизації
-      if (authState.token) {
-        apiClient.setAuthToken(authState.token);
-      } else {
-        // Якщо немає токена, перенаправляємо на логін
-        router.push('/login?redirect=/profile');
-        return;
-      }
-
+      console.log('Profile: Making API request to getProfile');
+      // Спроба завантажити профіль
       const response = await api.users.getProfile();
+      console.log('Profile: API response:', response);
+      
       if (response.success && response.data) {
         const userData = response.data as User;
         setUser(userData);
-      }
-    } catch (error: any) {
-      console.error('Error loading profile:', error);
-      // Якщо помилка 401 (Unauthorized), перенаправляємо на логін
-      if (error.status === 401 || error.message?.includes('Unauthorized')) {
+        console.log('Profile: Profile loaded successfully:', userData);
+      } else {
+        console.log('Profile: Failed to load profile:', response);
+        // Якщо профіль не завантажився, перенаправляємо на логін
         router.push('/login?redirect=/profile');
         return;
       }
+    } catch (error: any) {
+      console.error('Profile: Error loading profile:', error);
+      console.error('Profile: Error details:', {
+        message: error.message,
+        status: error.status,
+        code: error.code,
+        field: error.field,
+        details: error.details
+      });
+      
+      // Перевіряємо тип помилки
+      if (error.status === 401 || error.message?.includes('Unauthorized') || error.message?.includes('Invalid token')) {
+        console.log('Profile: Token is invalid, redirecting to login');
+        router.push('/login?redirect=/profile');
+        return;
+      }
+      
+      // Для інших помилок показуємо повідомлення
+      console.error('Profile: Unexpected error:', error);
     } finally {
       setLoading(false);
+      console.log('Profile: loadProfile completed, loading set to false');
     }
   };
 
-  // Показуємо loading поки перевіряємо авторизацію
-  if (loading) {
+  // Показуємо loading поки AuthGuard завантажується або ми завантажуємо профіль
+  if (authLoading || !isReady || loading) {
     return (
       <div className="flex-1 w-full max-w-3xl mx-auto py-12 px-4 md:px-8">
         <div className="animate-pulse">

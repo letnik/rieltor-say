@@ -15,6 +15,7 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./backend/prisma/migrations:/docker-entrypoint-initdb.d
     networks:
       - rieltor-network
     healthcheck:
@@ -23,11 +24,30 @@ services:
       timeout: 5s
       retries: 5
 
+  # Redis for caching
+  redis:
+    image: redis:7-alpine
+    container_name: rieltor-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - rieltor-network
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
   # Backend API
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      target: development
     container_name: rieltor-backend
     restart: unless-stopped
     environment:
@@ -45,25 +65,34 @@ services:
     volumes:
       - ./backend:/app
       - /app/node_modules
+      - /app/.prisma
     networks:
       - rieltor-network
     depends_on:
       postgres:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
     command: npm run dev
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
   # Frontend Next.js
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      target: development
     container_name: rieltor-frontend
     restart: unless-stopped
     environment:
       NODE_ENV: development
       NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_APP_URL: http://localhost:3003
     ports:
       - "3003:3000"
     volumes:
@@ -75,19 +104,12 @@ services:
     depends_on:
       - backend
     command: npm run dev
-
-  # Redis for caching
-  redis:
-    image: redis:7-alpine
-    container_name: rieltor-redis
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-    networks:
-      - rieltor-network
-    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
 volumes:
   postgres_data:

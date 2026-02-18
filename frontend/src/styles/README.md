@@ -1,88 +1,88 @@
-# Styles
+# Стилі
 
 [![Styles](https://img.shields.io/badge/Styles-Global-green.svg)](https://github.com/your-username/rieltor-says)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-4.0-38B2AC.svg)](https://tailwindcss.com/)
 [![CSS](https://img.shields.io/badge/CSS-Custom-blue.svg)](https://developer.mozilla.org/en-US/docs/Web/CSS)
 
-> Global styles, variables, and custom CSS files for the Rieltor Says frontend project.
+> Глобальні стилі, змінні та кастомні CSS файли для фронтенд проекту Rieltor Says.
 
-## 📁 Structure
+## 📁 Структура
 
 ```
 styles/
-├── globals.css          # Global CSS styles
-├── variables.css        # CSS custom properties
-├── components.css       # Component-specific styles
-├── utilities.css        # Utility classes
-└── themes/             # Theme configurations
-    ├── light.css       # Light theme
-    └── dark.css        # Dark theme
+├── globals.css          # Глобальні CSS стилі
+├── variables.css        # CSS кастомні властивості
+├── components.css       # Стилі для конкретних компонентів
+├── utilities.css        # Утилітарні класи
+└── themes/             # Конфігурації тем
+    ├── light.css       # Світла тема
+    └── dark.css        # Темна тема
 ```
 
-## 🎯 Purpose
+## 🎯 Призначення
 
-This directory contains all global styling resources for the frontend application:
+Ця директорія містить всі глобальні ресурси стилізації для фронтенд додатку:
 
-### 🎨 Core Styling
+### 🎨 Основна стилізація
 
-- **Global styles** - Base styles and resets
-- **CSS variables** - Custom properties for theming
-- **Component styles** - Shared component styling
-- **Utility classes** - Custom utility classes
-- **Theme configurations** - Light and dark themes
+- **Глобальні стилі** - Базові стилі та скидання
+- **CSS змінні** - Кастомні властивості для темізації
+- **Стилі компонентів** - Спільна стилізація компонентів
+- **Утилітарні класи** - Кастомні утилітарні класи
+- **Конфігурації тем** - Світлі та темні теми
 
-## 📋 Components
+## 📋 Компоненти
 
-### Global Styles (`globals.css`)
+### Глобальні стилі (`globals.css`)
 
-- **CSS resets** - Normalize browser differences
-- **Base typography** - Font families and sizes
-- **Layout defaults** - Box-sizing and margins
-- **Accessibility** - Focus states and contrast
+- **CSS скидання** - Нормалізація відмінностей браузерів
+- **Базова типографіка** - Сімейства шрифтів та розміри
+- **Layout за замовчуванням** - Box-sizing та відступи
+- **Доступність** - Стани фокусу та контраст
 
-### CSS Variables (`variables.css`)
+### CSS змінні (`variables.css`)
 
-- **Color palette** - Primary, secondary, accent colors
-- **Typography scale** - Font sizes and line heights
-- **Spacing scale** - Margins, padding, gaps
-- **Breakpoints** - Responsive design breakpoints
+- **Кольорова палітра** - Основні, другорядні, акцентні кольори
+- **Типографічна шкала** - Розміри шрифтів та висота рядків
+- **Шкала відступів** - Відступи, padding, проміжки
+- **Breakpoints** - Breakpoints для адаптивного дизайну
 
-### Component Styles (`components.css`)
+### Стилі компонентів (`components.css`)
 
-- **Button styles** - Button variants and states
-- **Form styles** - Input, select, textarea styling
-- **Layout styles** - Container, grid, flex layouts
-- **Feedback styles** - Loading, error, success states
+- **Стилі кнопок** - Варіанти кнопок та стани
+- **Стилі форм** - Стилізація input, select, textarea
+- **Layout стилі** - Container, grid, flex layouts
+- **Стилі зворотного зв'язку** - Стани завантаження, помилок, успіху
 
-### Utility Classes (`utilities.css`)
+### Утилітарні класи (`utilities.css`)
 
-- **Custom utilities** - Project-specific utilities
-- **Animation classes** - Transitions and animations
-- **Helper classes** - Common styling helpers
-- **Responsive utilities** - Mobile-first utilities
+- **Кастомні утиліти** - Утиліти специфічні для проекту
+- **Класи анімацій** - Переходи та анімації
+- **Допоміжні класи** - Загальні допоміжні стилі
+- **Адаптивні утиліти** - Mobile-first утиліти
 
-### Themes (`themes/`)
+### Теми (`themes/`)
 
-- **Light theme** - Default light color scheme
-- **Dark theme** - Dark mode color scheme
-- **Theme switching** - Dynamic theme application
-- **Custom themes** - Brand-specific themes
+- **Світла тема** - За замовчуванням світла кольорова схема
+- **Темна тема** - Темна кольорова схема
+- **Перемикання тем** - Динамічне застосування тем
+- **Кастомні теми** - Теми специфічні для бренду
 
-## 🚀 Usage
+## 🚀 Використання
 
-### Importing Global Styles
+### Імпорт глобальних стилів
 
 ```css
-/* In globals.css */
+/* В globals.css */
 @import './variables.css';
 @import './components.css';
 @import './utilities.css';
 ```
 
-### Using CSS Variables
+### Використання CSS змінних
 
 ```css
-/* In components */
+/* В компонентах */
 .my-component {
   color: var(--color-primary);
   font-size: var(--font-size-lg);
@@ -90,10 +90,10 @@ This directory contains all global styling resources for the frontend applicatio
 }
 ```
 
-### Theme Switching
+### Перемикання тем
 
 ```javascript
-// In React components
+// В React компонентах
 import { useTheme } from '@/hooks/useTheme';
 
 const MyComponent = () => {
@@ -101,16 +101,16 @@ const MyComponent = () => {
 
   return (
     <div className={`theme-${theme}`}>
-      <button onClick={toggleTheme}>Toggle Theme</button>
+      <button onClick={toggleTheme}>Перемкнути тему</button>
     </div>
   );
 };
 ```
 
-### Custom Utilities
+### Кастомні утиліти
 
 ```css
-/* In utilities.css */
+/* В utilities.css */
 .text-gradient {
   background: linear-gradient(45deg, var(--color-primary), var(--color-secondary));
   -webkit-background-clip: text;
@@ -118,41 +118,41 @@ const MyComponent = () => {
 }
 ```
 
-## 📝 Development Guidelines
+## 📝 Настанови для розробки
 
-### Adding New Styles
+### Додавання нових стилів
 
-1. **Follow BEM methodology** - Block, Element, Modifier
-2. **Use CSS variables** - For consistent theming
-3. **Mobile-first approach** - Responsive design
-4. **Accessibility first** - WCAG compliance
+1. **Дотримання методології BEM** - Block, Element, Modifier
+2. **Використання CSS змінних** - Для послідовної темізації
+3. **Mobile-first підхід** - Адаптивний дизайн
+4. **Доступність на першому місці** - Відповідність WCAG
 
-### CSS Organization
+### Організація CSS
 
 ```css
-/* Component styles */
+/* Стилі компонентів */
 .component {
   /* Layout */
   display: flex;
   align-items: center;
 
-  /* Spacing */
+  /* Відступи */
   padding: var(--spacing-md);
 
-  /* Typography */
+  /* Типографіка */
   font-size: var(--font-size-base);
 
-  /* Colors */
+  /* Кольори */
   color: var(--color-text-primary);
   background: var(--color-bg-primary);
 
-  /* Responsive */
+  /* Адаптивність */
   @media (min-width: 768px) {
     padding: var(--spacing-lg);
   }
 }
 
-/* Modifiers */
+/* Модифікатори */
 .component--large {
   font-size: var(--font-size-lg);
 }
@@ -163,10 +163,10 @@ const MyComponent = () => {
 }
 ```
 
-### Theme Development
+### Розробка тем
 
 ```css
-/* Light theme */
+/* Світла тема */
 :root {
   --color-primary: #3b82f6;
   --color-secondary: #64748b;
@@ -174,7 +174,7 @@ const MyComponent = () => {
   --color-text-primary: #1f2937;
 }
 
-/* Dark theme */
+/* Темна тема */
 [data-theme='dark'] {
   --color-primary: #60a5fa;
   --color-secondary: #94a3b8;
@@ -183,85 +183,85 @@ const MyComponent = () => {
 }
 ```
 
-## 🧪 Testing
+## 🧪 Тестування
 
-### Style Testing
+### Тестування стилів
 
 ```javascript
 // styles.test.js
 import { render } from '@testing-library/react';
 import { MyComponent } from './MyComponent';
 
-describe('Component Styles', () => {
-  it('applies correct CSS classes', () => {
+describe('Стилі компонента', () => {
+  it('застосовує правильні CSS класи', () => {
     const { container } = render(<MyComponent />);
     expect(container.firstChild).toHaveClass('my-component');
   });
 
-  it('applies theme styles', () => {
+  it('застосовує стилі теми', () => {
     const { container } = render(<MyComponent theme="dark" />);
     expect(container.firstChild).toHaveClass('theme-dark');
   });
 });
 ```
 
-### Visual Testing
+### Візуальне тестування
 
-- **Storybook** - Component stories with different themes
-- **Screenshot testing** - Visual regression testing
-- **Cross-browser testing** - Browser compatibility
-- **Accessibility testing** - Color contrast and focus states
+- **Storybook** - Історії компонентів з різними темами
+- **Скріншот тестування** - Візуальне тестування регресії
+- **Кросбраузерне тестування** - Комфортність у всіх браузерах
+- **Тестування доступності** - Контраст кольорів та стани фокусу
 
-## 📋 Code Quality
+## 📋 Якість коду
 
-### CSS Standards
+### Стандарти CSS
 
-- **Consistent naming** - Follow project naming conventions
-- **Modular structure** - Component-based organization
-- **Performance** - Optimize for bundle size
-- **Maintainability** - Clear and documented styles
+- **Постійна нумерація** - Дотримання назв проекту
+- **Модульна структура** - Організація на основі компонентів
+- **Продуктивність** - Оптимізація розміру пакунка
+- **Зберігаємість** - Ясні та документаційні стилі
 
-### Best Practices
+### Найкращі практики
 
-- **CSS custom properties** - For dynamic theming
-- **Logical properties** - Modern CSS layout
-- **CSS Grid and Flexbox** - Modern layout techniques
-- **CSS-in-JS alternatives** - When appropriate
+- **CSS кастомні властивості** - Для динамічної темізації
+- **Логічні властивості** - Сучасні CSS макети
+- **CSS Grid та Flexbox** - Сучасні макети
+- **Альтернативні CSS-in-JS** - Коли це необхідно
 
-### Performance Considerations
+### Врахування продуктивності
 
-- **Critical CSS** - Inline critical styles
-- **CSS purging** - Remove unused styles
-- **Minification** - Compress CSS for production
-- **Caching** - Proper cache headers
+- **Критичні CSS** - Вбудовані критичні стилі
+- **CSS очищення** - Видалення невикористовуваних стилів
+- **Мініфікація** - Стискання CSS для виробництва
+- **Кешування** - Відповідні заголовки кешу
 
-## 🤝 Contributing
+## 🤝 Внесок
 
-### Style Development Process
+### Процес розробки стилів
 
-1. **Create feature branch** - `feature/style-component-name`
-2. **Follow design system** - Consistent with existing styles
-3. **Add responsive design** - Mobile-first approach
-4. **Test across themes** - Light and dark mode
+1. **Створюйте гілку функціоналу** - `feature/style-component-name`
+2. **Дотримуйтесь дизайну системи** - Відповідність існуючим стилям
+3. **Додайте адаптивне проектування** - Mobile-first підхід
+4. **Тестуйте по всіх темах** - Світла та темна мода
 
-### Review Checklist
+### Перевірка чек-листу
 
-- [ ] **Design consistency** - Matches design system
-- [ ] **Responsive design** - Works on all screen sizes
-- [ ] **Accessibility** - Meets WCAG guidelines
-- [ ] **Performance** - Optimized for production
-- [ ] **Cross-browser** - Works in all target browsers
+- [ ] **Консистентність дизайну** - Відповідає дизайну системи
+- [ ] **Адаптивне проектування** - Працює на всіх розмірах екрану
+- [ ] **Доступність** - Відповідає WCAG
+- [ ] **Продуктивність** - Оптимізовано для виробництва
+- [ ] **Кросбраузерність** - Працює у всіх цільових браузерах
 
-## 📄 License
+## 📄 Ліцензія
 
-This documentation is part of the Rieltor Says project and follows the same licensing terms.
+Ця документація є частиною проекту Rieltor Says та дотримується тих самих ліцензійних умов.
 
-## 🆘 Support
+## 🆘 Підтримка
 
-- **Style Issues**: [GitHub Issues](https://github.com/your-username/rieltor-says/issues)
-- **Tailwind Documentation**: [Tailwind CSS Docs](https://tailwindcss.com/docs)
-- **CSS Resources**: [MDN CSS](https://developer.mozilla.org/en-US/docs/Web/CSS)
+- **Стильові проблеми**: [GitHub Issues](https://github.com/your-username/rieltor-says/issues)
+- **Документація Tailwind**: [Tailwind CSS Docs](https://tailwindcss.com/docs)
+- **Ресурси CSS**: [MDN CSS](https://developer.mozilla.org/en-US/docs/Web/CSS)
 
 ---
 
-**Styled with ❤️ for the Rieltor Says frontend team**
+**Стилізовані з ❤️ для команди фронтенд Rieltor Says**

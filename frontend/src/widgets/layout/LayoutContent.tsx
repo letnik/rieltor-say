@@ -1,8 +1,9 @@
 'use client';
 
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAppContext } from '../../contexts/AppContext';
+import { useAuthContext } from '../../features/auth/context/AuthContext';
 import { NavigationSection } from '../../shared/types';
 import Sidebar from '../navigation/Sidebar';
 import Header from '../navigation/Header';
@@ -21,7 +22,24 @@ const LayoutContent: React.FC<LayoutContentProps> = ({ children }) => {
     setActiveSection,
     toggleSidebar,
     setSidebarOpen,
+    setAuthenticated,
+    setUser,
   } = useAppContext();
+
+  const { state: authState } = useAuthContext();
+
+  // Синхронізуємо стан авторизації між AuthContext та AppContext
+  useEffect(() => {
+    console.log('LayoutContent: Syncing auth state:', {
+      authIsAuthenticated: authState.isAuthenticated,
+      appIsAuthenticated: isAuthenticated,
+      authUser: authState.user,
+      appUser: user
+    });
+    
+    setAuthenticated(authState.isAuthenticated);
+    setUser(authState.user);
+  }, [authState.isAuthenticated, authState.user, setAuthenticated, setUser, isAuthenticated, user]);
 
   const handleSectionChange = (section: NavigationSection) => {
     setActiveSection(section);

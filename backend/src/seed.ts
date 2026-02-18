@@ -289,9 +289,9 @@ async function main() {
     const property = await prisma.property.create({
       data: {
         ...propertyData,
-        currencyId: currency.id,
-        createdById: createdBy.id,
-        updatedById: updatedBy.id,
+        currency: { connect: { id: currency.id } },
+        createdBy: { connect: { id: createdBy.id } },
+        updatedBy: { connect: { id: updatedBy.id } },
       },
     });
     properties.push(property);

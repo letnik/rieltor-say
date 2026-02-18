@@ -61,29 +61,74 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onToggleForm, standalo
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Form submitted with data:', formData);
+    console.log('LoginForm: Form submitted with data:', formData);
 
     if (!validateForm()) {
-      console.log('Form validation failed');
+      console.log('LoginForm: Form validation failed');
       return;
     }
 
-    console.log('Form validation passed, attempting login...');
+    console.log('LoginForm: Form validation passed, attempting login...');
+    console.log('LoginForm: Current auth state before login:', {
+      isAuthenticated: state.isAuthenticated,
+      isLoading: state.isLoading,
+      hasToken: !!state.token,
+      hasUser: !!state.user,
+      error: state.error
+    });
+    
     try {
+      console.log('LoginForm: Calling login function...');
       await login(formData);
-      console.log('Login successful, calling onSuccess');
-      onSuccess?.();
-      logFrontend('info', 'api', 'User login success', { email: formData.email });
-
-      if (standalone) {
+      console.log('LoginForm: Login successful, calling onSuccess');
+      console.log('LoginForm: Auth state after login:', {
+        isAuthenticated: state.isAuthenticated,
+        isLoading: state.isLoading,
+        hasToken: !!state.token,
+        hasUser: !!state.user,
+        error: state.error
+      });
+      
+      // Call onSuccess callback if provided
+      if (onSuccess) {
+        console.log('LoginForm: Calling onSuccess callback');
+        onSuccess();
+      } else {
+        console.log('LoginForm: No onSuccess callback, handling redirect manually');
+        
+        // Wait for state to update and then redirect
+        setTimeout(() => {
+          console.log('LoginForm: Checking auth state for redirect:', {
+            isAuthenticated: state.isAuthenticated,
+            hasToken: !!state.token,
+            hasUser: !!state.user
+          });
+          
+          // Додаткова перевірка localStorage для синхронізації
+          const token = localStorage.getItem('authToken');
+          const user = localStorage.getItem('user');
+          
+          console.log('LoginForm: localStorage check for redirect:', {
+            hasToken: !!token,
+            hasUser: !!user,
+            tokenLength: token?.length,
+            userLength: user?.length
+          });
+          
         // Redirect to dashboard or previous page
         const redirect = new URLSearchParams(window.location.search).get('redirect') || '/';
-        console.log('Redirecting to:', redirect);
+        console.log('LoginForm: Redirecting to:', redirect);
         router.push(redirect);
+        }, 1000); // Збільшуємо затримку до 1000ms для кращої синхронізації
       }
     } catch (error) {
       // Error is handled by AuthContext
-      console.error('Login failed:', error);
+      console.error('LoginForm: Login failed:', error);
+      console.error('LoginForm: Error details:', {
+        message: error instanceof Error ? error.message : 'Unknown error',
+        name: error instanceof Error ? error.name : 'Unknown',
+        stack: error instanceof Error ? error.stack : undefined
+      });
       logFrontend('error', 'api', 'User login failed', { error });
     }
   };

@@ -1,8 +1,15 @@
 // Simple universal logger for frontend (browser + SSR)
 // Пише логи у frontend/logs/ з розділенням по категоріях
 
-import fs from 'fs';
-import path from 'path';
+// Імпортуємо fs та path тільки в Node.js середовищі
+let fs: any;
+let path: any;
+
+if (typeof window === 'undefined') {
+  // Тільки для SSR/Node.js
+  fs = require('fs');
+  path = require('path');
+}
 
 export type FrontendLogLevel = 'info' | 'warn' | 'error' | 'debug';
 export type FrontendLogCategory = 'ui' | 'api' | 'system' | 'errors';
@@ -39,7 +46,7 @@ export function logFrontend(
   };
 
   // Для SSR/Node — пишемо у файл
-  if (typeof window === 'undefined') {
+  if (typeof window === 'undefined' && fs && path) {
     try {
       const logPath = getLogFilePath(level, category);
       const logLine =

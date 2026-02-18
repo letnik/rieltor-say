@@ -1,7 +1,8 @@
-export { useLocalStorage } from './useLocalStorage';
+export { useApi } from './useApi';
+export { useClickOutside } from './useClickOutside';
 export { useDebounce } from './useDebounce';
 export { useGeolocation } from './useGeolocation';
-export { useApi } from './useApi';
 export { useInfiniteScroll } from './useInfiniteScroll';
-export { useClickOutside } from './useClickOutside';
+export { useLocalStorage } from './useLocalStorage';
 export { useMediaQuery } from './useMediaQuery';
+export { useAuthGuard } from './useAuthGuard';

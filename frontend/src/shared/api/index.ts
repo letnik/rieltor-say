@@ -1,7 +1,7 @@
 import { ApiResponse, ApiError } from '../types';
 
 // Base API configuration
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 
 // Request configuration
 interface RequestConfig extends RequestInit {
@@ -62,7 +62,10 @@ class ApiClient {
 
   // Build full URL
   private buildUrl(endpoint: string): string {
-    return `${this.baseUrl}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+    if (endpoint.startsWith('/')) {
+      return `${this.baseUrl}${endpoint}`;
+    }
+    return `${this.baseUrl}/${endpoint}`;
   }
 
   // Handle API response
@@ -104,6 +107,7 @@ class ApiClient {
   // Generic request method
   private async request<T>(endpoint: string, config: RequestConfig = {}): Promise<ApiResponse<T>> {
     const url = this.buildUrl(endpoint);
+
     const requestConfig: RequestConfig = {
       ...config,
       headers: {
@@ -112,15 +116,10 @@ class ApiClient {
       },
     };
 
-    console.log('Making request to:', url);
-    console.log('Request config:', requestConfig);
-
     try {
       const response = await createRequestWithTimeout(url, requestConfig);
-      console.log('Response status:', response.status);
       return await this.handleResponse<T>(response);
     } catch (error) {
-      console.error('Request error:', error);
       if (error instanceof ApiException) {
         throw error;
       }
@@ -135,34 +134,35 @@ class ApiClient {
 
   // GET request
   async get<T>(endpoint: string, params?: Record<string, any>): Promise<ApiResponse<T>> {
-    const url = new URL(this.buildUrl(endpoint));
+    let url = this.buildUrl(endpoint);
 
     if (params) {
+      const searchParams = new URLSearchParams();
       Object.entries(params).forEach(([key, value]) => {
         if (value !== undefined && value !== null) {
           if (Array.isArray(value)) {
-            value.forEach((v) => url.searchParams.append(key, String(v)));
+            value.forEach((v) => searchParams.append(key, String(v)));
           } else {
-            url.searchParams.set(key, String(value));
+            searchParams.set(key, String(value));
           }
         }
       });
+
+      const queryString = searchParams.toString();
+      if (queryString) {
+        url += `?${queryString}`;
+      }
     }
 
-    return this.request<T>(url.pathname + url.search, {
-      method: 'GET',
-    });
+    return this.request<T>(endpoint, { method: 'GET' });
   }
 
   // POST request
   async post<T>(endpoint: string, data?: any): Promise<ApiResponse<T>> {
-    const config: RequestConfig = {
-      method: 'POST',
-    };
+    const config: RequestConfig = { method: 'POST' };
 
     if (data instanceof FormData) {
       config.body = data;
-      // Remove Content-Type header for FormData (browser will set it automatically)
       const { 'Content-Type': _, ...headers } = this.defaultHeaders as any;
       config.headers = headers;
     } else if (data) {
@@ -174,9 +174,7 @@ class ApiClient {
 
   // PUT request
   async put<T>(endpoint: string, data?: any): Promise<ApiResponse<T>> {
-    const config: RequestConfig = {
-      method: 'PUT',
-    };
+    const config: RequestConfig = { method: 'PUT' };
 
     if (data instanceof FormData) {
       config.body = data;
@@ -191,9 +189,7 @@ class ApiClient {
 
   // PATCH request
   async patch<T>(endpoint: string, data?: any): Promise<ApiResponse<T>> {
-    const config: RequestConfig = {
-      method: 'PATCH',
-    };
+    const config: RequestConfig = { method: 'PATCH' };
 
     if (data instanceof FormData) {
       config.body = data;
@@ -208,57 +204,47 @@ class ApiClient {
 
   // DELETE request
   async delete<T>(endpoint: string): Promise<ApiResponse<T>> {
-    return this.request<T>(endpoint, {
-      method: 'DELETE',
-    });
+    return this.request<T>(endpoint, { method: 'DELETE' });
   }
 
   // ===== FAVORITES API =====
 
-  // Get user's favorite listings
   async getFavorites(): Promise<ApiResponse<any>> {
     return this.get('/users/favorites');
   }
 
-  // Add listing to favorites
   async addToFavorites(listingId: string): Promise<ApiResponse<any>> {
     return this.post('/users/favorites', { listingId });
   }
 
-  // Remove listing from favorites
   async removeFromFavorites(listingId: string): Promise<ApiResponse<any>> {
     return this.delete(`/users/favorites/${listingId}`);
   }
 
-  // Check if listing is in favorites
   async checkFavoriteStatus(listingId: string): Promise<ApiResponse<any>> {
     return this.get(`/users/favorites/${listingId}/check`);
   }
 
-  // Toggle favorite status
   async toggleFavorite(listingId: string): Promise<ApiResponse<any>> {
-    try {
-      const statusResponse = await this.checkFavoriteStatus(listingId);
-
-      if (statusResponse.success && statusResponse.data.isFavorite) {
-        return this.removeFromFavorites(listingId);
-      } else {
-        return this.addToFavorites(listingId);
-      }
-    } catch (error) {
-      throw error;
+    const statusResponse = await this.checkFavoriteStatus(listingId);
+    if (statusResponse.success && statusResponse.data.isFavorite) {
+      return this.removeFromFavorites(listingId);
     }
+    return this.addToFavorites(listingId);
   }
 }
 
 // Create default API client instance
-export const apiClient = new ApiClient();
+const getApiBaseUrl = () => process.env.NEXT_PUBLIC_API_URL || '/api';
+
+export const apiClient = new ApiClient(getApiBaseUrl());
 
 // Utility functions for common operations
 export const api = {
   // Authentication
   auth: {
-    login: (email: string, password: string) => apiClient.post('/auth/login', { email, password }),
+    login: (email: string, password: string) =>
+      apiClient.post('/auth/login', { email, password }),
     register: (userData: any) => apiClient.post('/auth/register', userData),
     logout: () => apiClient.post('/auth/logout'),
     refresh: () => apiClient.post('/auth/refresh'),
@@ -269,13 +255,13 @@ export const api = {
 
   // Properties
   properties: {
-    getAll: (params?: any) => apiClient.get('/listings', params),
-    getById: (id: string) => apiClient.get(`/listings/${id}`),
-    create: (data: any) => apiClient.post('/listings', data),
-    update: (id: string, data: any) => apiClient.put(`/listings/${id}`, data),
-    delete: (id: string) => apiClient.delete(`/listings/${id}`),
-    search: (filters: any) => apiClient.post('/listings/search', filters),
-    uploadImages: (id: string, files: FormData) => apiClient.post(`/listings/${id}/images`, files),
+    getAll: (params?: any) => apiClient.get('/properties', params),
+    getById: (id: string) => apiClient.get(`/properties/${id}`),
+    create: (data: any) => apiClient.post('/properties', data),
+    update: (id: string, data: any) => apiClient.put(`/properties/${id}`, data),
+    delete: (id: string) => apiClient.delete(`/properties/${id}`),
+    search: (filters: any) => apiClient.post('/properties/search', filters),
+    uploadImages: (id: string, files: FormData) => apiClient.post(`/properties/${id}/images`, files),
   },
 
   // Users
@@ -299,45 +285,45 @@ export const api = {
   // Reviews
   reviews: {
     getByRealtor: (realtorId: string, params?: any) =>
-      apiClient.get(`/api/reviews/realtor/${realtorId}`, params),
-    create: (data: any) => apiClient.post('/api/reviews', data),
-    update: (id: string, data: any) => apiClient.put(`/api/reviews/${id}`, data),
-    delete: (id: string) => apiClient.delete(`/api/reviews/${id}`),
+      apiClient.get(`/reviews/realtor/${realtorId}`, params),
+    create: (data: any) => apiClient.post('/reviews', data),
+    update: (id: string, data: any) => apiClient.put(`/reviews/${id}`, data),
+    delete: (id: string) => apiClient.delete(`/reviews/${id}`),
   },
 
   // Messages
   messages: {
-    getChats: () => apiClient.get('/api/messages/chats'),
+    getChats: () => apiClient.get('/messages/chats'),
     getChatMessages: (chatId: string, params?: any) =>
-      apiClient.get(`/api/messages/chats/${chatId}`, params),
+      apiClient.get(`/messages/chats/${chatId}`, params),
     sendMessage: (chatId: string, data: any) =>
-      apiClient.post(`/api/messages/chats/${chatId}`, data),
-    markAsRead: (chatId: string) => apiClient.patch(`/api/messages/chats/${chatId}/read`),
+      apiClient.post(`/messages/chats/${chatId}`, data),
+    markAsRead: (chatId: string) => apiClient.patch(`/messages/chats/${chatId}/read`),
   },
 
   // Analytics
   analytics: {
     getPropertyStats: (propertyId: string) =>
-      apiClient.get(`/api/analytics/properties/${propertyId}`),
-    getRealtorStats: () => apiClient.get('/api/analytics/realtor'),
+      apiClient.get(`/analytics/properties/${propertyId}`),
+    getRealtorStats: () => apiClient.get('/analytics/realtor'),
   },
 
   // Moderation
   moderation: {
-    getPendingProperties: (params?: any) => apiClient.get('/api/moderation/properties', params),
+    getPendingProperties: (params?: any) => apiClient.get('/moderation/properties', params),
     approveProperty: (id: string, data?: any) =>
-      apiClient.post(`/api/moderation/properties/${id}/approve`, data),
+      apiClient.post(`/moderation/properties/${id}/approve`, data),
     rejectProperty: (id: string, data: any) =>
-      apiClient.post(`/api/moderation/properties/${id}/reject`, data),
-    getReports: (params?: any) => apiClient.get('/api/moderation/reports', params),
+      apiClient.post(`/moderation/properties/${id}/reject`, data),
+    getReports: (params?: any) => apiClient.get('/moderation/reports', params),
   },
 
   // Misc
   misc: {
-    getRegions: () => apiClient.get('/api/misc/regions'),
+    getRegions: () => apiClient.get('/misc/regions'),
     getCities: (regionId?: string) =>
-      apiClient.get('/api/misc/cities', regionId ? { regionId } : undefined),
-    getDistricts: (cityId: string) => apiClient.get('/api/misc/districts', { cityId }),
+      apiClient.get('/misc/cities', regionId ? { regionId } : undefined),
+    getDistricts: (cityId: string) => apiClient.get('/misc/districts', { cityId }),
   },
 };
 

@@ -1,83 +1,83 @@
-# Widgets
+# Віджети
 
 [![Widgets](https://img.shields.io/badge/Widgets-Complex-green.svg)](https://github.com/your-username/rieltor-says)
 [![React](https://img.shields.io/badge/React-18-blue.svg)](https://reactjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)](https://www.typescriptlang.org/)
 
-> Complex UI blocks composed of features and entities (e.g., Header, Sidebar, ListingCard) for the Rieltor Says frontend project.
+> Складні UI блоки, що складаються з функцій та сутностей (наприклад, Header, Sidebar, ListingCard) для фронтенд проекту Rieltor Says.
 
-## 📁 Structure
+## 📁 Структура
 
 ```
 widgets/
-├── layout/              # Layout widgets
-│   ├── Header/         # Application header
-│   ├── Sidebar/        # Navigation sidebar
-│   └── Footer/         # Application footer
-├── navigation/          # Navigation widgets
-│   ├── Navigation/     # Main navigation
-│   ├── Breadcrumbs/    # Breadcrumb navigation
-│   └── Pagination/     # Pagination controls
-├── content/            # Content widgets
-│   ├── ListingCard/    # Property listing card
-│   ├── SearchForm/     # Search form widget
-│   └── FilterPanel/    # Filter panel widget
-└── feedback/           # Feedback widgets
-    ├── LoadingSpinner/ # Loading indicator
-    ├── ErrorBoundary/  # Error handling
-    └── Notification/   # Notification system
+├── layout/              # Layout віджети
+│   ├── Header/         # Заголовок додатку
+│   ├── Sidebar/        # Навігаційна панель
+│   └── Footer/         # Підвал додатку
+├── navigation/          # Навігаційні віджети
+│   ├── Navigation/     # Основна навігація
+│   ├── Breadcrumbs/    # Навігація хлібними крихтами
+│   └── Pagination/     # Елементи керування пагінацією
+├── content/            # Контентні віджети
+│   ├── ListingCard/    # Картка оголошення нерухомості
+│   ├── SearchForm/     # Віджет форми пошуку
+│   └── FilterPanel/    # Віджет панелі фільтрів
+└── feedback/           # Віджети зворотного зв'язку
+    ├── LoadingSpinner/ # Індикатор завантаження
+    ├── ErrorBoundary/  # Обробка помилок
+    └── Notification/   # Система сповіщень
 ```
 
-## 🎯 Purpose
+## 🎯 Призначення
 
-This directory contains complex UI widgets that combine multiple features and entities:
+Ця директорія містить складні UI віджети, які поєднують кілька функцій та сутностей:
 
-### 🧩 Widget Characteristics
+### 🧩 Характеристики віджетів
 
-- **Complex composition** - Multiple features and entities
-- **Reusable blocks** - Used across different pages
-- **Business logic** - Contains business-specific functionality
-- **State management** - Internal state and data flow
+- **Складна композиція** - Кілька функцій та сутностей
+- **Перевикористовувані блоки** - Використовуються на різних сторінках
+- **Бізнес логіка** - Містить функціональність специфічну для бізнесу
+- **Управління станом** - Внутрішній стан та потік даних
 
-## 📋 Widget Categories
+## 📋 Категорії віджетів
 
-### Layout Widgets (`layout/`)
+### Layout віджети (`layout/`)
 
-- **Header** - Application header with navigation
-- **Sidebar** - Navigation sidebar with menu
-- **Footer** - Application footer with links
-- **Layout** - Page layout containers
+- **Header** - Заголовок додатку з навігацією
+- **Sidebar** - Навігаційна панель з меню
+- **Footer** - Підвал додатку з посиланнями
+- **Layout** - Контейнери макету сторінки
 
-### Navigation Widgets (`navigation/`)
+### Навігаційні віджети (`navigation/`)
 
-- **Navigation** - Main navigation menu
-- **Breadcrumbs** - Breadcrumb navigation
-- **Pagination** - Page navigation controls
-- **Tabs** - Tab navigation components
+- **Navigation** - Основне навігаційне меню
+- **Breadcrumbs** - Навігація хлібними крихтами
+- **Pagination** - Елементи керування навігацією сторінок
+- **Tabs** - Компоненти навігації вкладок
 
-### Content Widgets (`content/`)
+### Контентні віджети (`content/`)
 
-- **ListingCard** - Property listing display
-- **SearchForm** - Advanced search functionality
-- **FilterPanel** - Filter and sorting controls
-- **Gallery** - Image gallery display
+- **ListingCard** - Відображення оголошення нерухомості
+- **SearchForm** - Розширена функціональність пошуку
+- **FilterPanel** - Елементи керування фільтрами та сортуванням
+- **Gallery** - Відображення галереї зображень
 
-### Feedback Widgets (`feedback/`)
+### Віджети зворотного зв'язку (`feedback/`)
 
-- **LoadingSpinner** - Loading state indicator
-- **ErrorBoundary** - Error handling component
-- **Notification** - User notification system
-- **Modal** - Modal dialog components
+- **LoadingSpinner** - Індикатор стану завантаження
+- **ErrorBoundary** - Компонент обробки помилок
+- **Notification** - Система сповіщень користувача
+- **Modal** - Компоненти модальних діалогів
 
-## 🚀 Usage
+## 🚀 Використання
 
-### Importing Widgets
+### Імпорт віджетів
 
 ```typescript
 import { Header, Sidebar, ListingCard } from '@/widgets';
 ```
 
-### Using Layout Widgets
+### Використання Layout віджетів
 
 ```typescript
 import { Header } from '@/widgets/layout/Header';
@@ -87,7 +87,7 @@ const AppLayout = () => {
     <div className="app-layout">
       <Header />
       <main className="main-content">
-        {/* Page content */}
+        {/* Контент сторінки */}
       </main>
       <Sidebar />
     </div>
@@ -95,7 +95,7 @@ const AppLayout = () => {
 };
 ```
 
-### Using Content Widgets
+### Використання контентних віджетів
 
 ```typescript
 import { ListingCard } from '@/widgets/content/ListingCard';
@@ -111,7 +111,7 @@ const PropertyList = ({ properties }) => {
 };
 ```
 
-### Using Navigation Widgets
+### Використання навігаційних віджетів
 
 ```typescript
 import { Navigation } from '@/widgets/navigation/Navigation';
@@ -120,18 +120,18 @@ const MainNavigation = () => {
   return (
     <Navigation
       items={[
-        { label: 'Home', href: '/' },
-        { label: 'Properties', href: '/properties' },
-        { label: 'About', href: '/about' }
+        { label: 'Головна', href: '/' },
+        { label: 'Нерухомість', href: '/properties' },
+        { label: 'Про нас', href: '/about' }
       ]}
     />
   );
 };
 ```
 
-## 📝 Development Guidelines
+## 📝 Настанови для розробки
 
-### Widget Structure
+### Структура віджета
 
 ```typescript
 // widgets/content/ListingCard/ListingCard.tsx
@@ -157,10 +157,10 @@ export const ListingCard: React.FC<ListingCardProps> = ({
       <PropertyDetails property={property} />
       <div className="listing-card-actions">
         <button onClick={() => onFavorite?.(property.id)}>
-          Favorite
+          Улюблене
         </button>
         <button onClick={() => onView?.(property.id)}>
-          View Details
+          Переглянути деталі
         </button>
       </div>
     </div>
@@ -168,7 +168,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
 };
 ```
 
-### Widget Composition
+### Композиція віджетів
 
 ```typescript
 // widgets/layout/Header/Header.tsx
@@ -196,33 +196,40 @@ export const Header = () => {
 };
 ```
 
-### State Management
+### Управління станом
 
 ```typescript
 // widgets/content/SearchForm/SearchForm.tsx
 import { useState } from 'react';
-import { useSearch } from '@/features/search/useSearch';
+import { useSearch } from '@/features/search';
 
 export const SearchForm = () => {
-  const [filters, setFilters] = useState({});
+  const [query, setQuery] = useState('');
   const { search, isLoading } = useSearch();
 
-  const handleSubmit = (formData) => {
-    setFilters(formData);
-    search(formData);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    search(query);
   };
 
   return (
     <form onSubmit={handleSubmit}>
-      {/* Form fields */}
+      <input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Пошук нерухомості..."
+      />
+      <button type="submit" disabled={isLoading}>
+        {isLoading ? 'Пошук...' : 'Знайти'}
+      </button>
     </form>
   );
 };
 ```
 
-## 🧪 Testing
+## 🧪 Тестування
 
-### Widget Testing
+### Тестування віджетів
 
 ```typescript
 // widgets/content/ListingCard/ListingCard.test.tsx
@@ -231,96 +238,73 @@ import { ListingCard } from './ListingCard';
 
 const mockProperty = {
   id: '1',
-  title: 'Beautiful House',
-  price: 250000,
-  location: 'Kyiv, Ukraine'
+  title: 'Квартира в центрі',
+  price: 50000,
+  location: 'Київ, центр'
 };
 
 describe('ListingCard', () => {
-  it('renders property information', () => {
+  it('відображає інформацію про нерухомість', () => {
     render(<ListingCard property={mockProperty} />);
-    expect(screen.getByText('Beautiful House')).toBeInTheDocument();
-    expect(screen.getByText('$250,000')).toBeInTheDocument();
+    
+    expect(screen.getByText('Квартира в центрі')).toBeInTheDocument();
+    expect(screen.getByText('50000')).toBeInTheDocument();
+    expect(screen.getByText('Київ, центр')).toBeInTheDocument();
   });
 
-  it('calls onView when view button is clicked', () => {
+  it('викликає onView при натисканні кнопки перегляду', () => {
     const onView = jest.fn();
     render(<ListingCard property={mockProperty} onView={onView} />);
-
-    fireEvent.click(screen.getByText('View Details'));
+    
+    fireEvent.click(screen.getByText('Переглянути деталі'));
     expect(onView).toHaveBeenCalledWith('1');
   });
 });
 ```
 
-### Integration Testing
+## 📋 Якість коду
 
-```typescript
-// widgets/layout/Header/Header.test.tsx
-import { render, screen } from '@testing-library/react';
-import { Header } from './Header';
+### Стандарти віджетів
 
-describe('Header', () => {
-  it('renders navigation and search form', () => {
-    render(<Header />);
-    expect(screen.getByRole('navigation')).toBeInTheDocument();
-    expect(screen.getByRole('search')).toBeInTheDocument();
-  });
-});
-```
+- **Композиція** - Поєднання features та entities
+- **Перевикористання** - Використання в різних контекстах
+- **Бізнес логіка** - Специфічна функціональність
+- **Управління станом** - Внутрішній стан та дані
 
-## 📋 Code Quality
+### Найкращі практики
 
-### Widget Standards
+- **Розділення відповідальності** - Чіткі межі функціональності
+- **Композиція замість наслідування** - Гнучкість та перевикористання
+- **Типобезпека** - Правильні TypeScript типи
+- **Доступність** - ARIA лейбли та навігація
 
-- **Composition over inheritance** - Use composition patterns
-- **Single responsibility** - Each widget has one clear purpose
-- **Props interface** - Clear and documented props
-- **Error boundaries** - Proper error handling
+## 🤝 Внесок
 
-### Performance Considerations
+### Процес розробки віджетів
 
-- **Memoization** - Use React.memo for expensive widgets
-- **Lazy loading** - Load widgets on demand
-- **Bundle splitting** - Separate widget bundles
-- **Image optimization** - Optimize images in widgets
+1. **Створення feature branch** - `feature/widget-name`
+2. **Композиція з features** - Використання існуючих features
+3. **Додавання тестів** - Unit та integration тести
+4. **Документація** - Приклади використання
 
-### Accessibility
+### Чек-лист перевірки
 
-- **Semantic HTML** - Proper HTML structure
-- **ARIA labels** - Accessibility attributes
-- **Keyboard navigation** - Full keyboard support
-- **Screen reader** - Screen reader compatibility
+- [ ] **Композиція** - Правильне поєднання features та entities
+- [ ] **Перевикористання** - Можна використовувати в різних контекстах
+- [ ] **Бізнес логіка** - Специфічна функціональність реалізована
+- [ ] **Типобезпека** - Правильні TypeScript типи
+- [ ] **Доступність** - Відповідає стандартам доступності
 
-## 🤝 Contributing
+## 📄 Ліцензія
 
-### Widget Development Process
+Ця документація є частиною проекту Rieltor Says та дотримується тих же ліцензійних умов.
 
-1. **Create widget directory** - `widgets/category/WidgetName/`
-2. **Add component file** - `WidgetName.tsx`
-3. **Add test file** - `WidgetName.test.tsx`
-4. **Add index file** - `index.ts`
-5. **Update documentation** - Clear usage examples
+## 🆘 Підтримка
 
-### Review Checklist
-
-- [ ] **Composition** - Uses features and entities properly
-- [ ] **Props interface** - Clear and documented
-- [ ] **Error handling** - Proper error boundaries
-- [ ] **Accessibility** - Meets accessibility standards
-- [ ] **Performance** - Optimized for production
-- [ ] **Testing** - Comprehensive test coverage
-
-## 📄 License
-
-This documentation is part of the Rieltor Says project and follows the same licensing terms.
-
-## 🆘 Support
-
-- **Widget Issues**: [GitHub Issues](https://github.com/your-username/rieltor-says/issues)
-- **React Documentation**: [React Docs](https://reactjs.org/docs/)
-- **TypeScript Documentation**: [TypeScript Handbook](https://www.typescriptlang.org/docs/)
+- **Проблеми віджетів**: [GitHub Issues](https://github.com/your-username/rieltor-says/issues)
+- **Frontend документація**: [frontend/README.md](../../README.md)
+- **React документація**: [React Docs](https://reactjs.org/docs/)
 
 ---
 
-**Built with ❤️ for the Rieltor Says frontend team**
+**Створені з ❤️ для команди фронтенд Rieltor Says**

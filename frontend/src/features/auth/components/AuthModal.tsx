@@ -40,6 +40,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, defaultMode = 'l
   };
 
   const handleSuccess = () => {
+    console.log('AuthModal: handleSuccess called, closing modal');
     handleClose();
   };
 

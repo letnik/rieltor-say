@@ -255,8 +255,8 @@ export const Z_INDEX = {
 
 // Local storage keys
 export const STORAGE_KEYS = {
-  AUTH_TOKEN: 'auth_token',
-  REFRESH_TOKEN: 'refresh_token',
+  AUTH_TOKEN: 'authToken',
+  REFRESH_TOKEN: 'refreshToken',
   USER_PREFERENCES: 'user_preferences',
   SEARCH_HISTORY: 'search_history',
   FAVORITES: 'favorites',
